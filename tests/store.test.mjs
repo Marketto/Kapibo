@@ -37,3 +37,10 @@ test("unione: due dispositivi che migrano lo stesso mese non creano doppioni; la
 test("buoni pasto: saldo dai movimenti", () => {
   assert.equal(voucherBalance(normalize(old())), 64);
 });
+
+test("buoni pasto usati: stanno nelle spese (vouch) e contano come uscita dei buoni", () => {
+  const s = normalize({ entries: [{ id: "x", m: "2030-05", d: "2030-05-02", cat: "food", amt: 30, vouch: 16, u: 1 }],
+    incomes: [{ id: "v", m: "2030-05", d: "2030-05-01", k: "vIn", amt: 80, u: 1 }] });
+  const m = monthSummary(s, "2030-05");
+  assert.equal(m.vIn, 80); assert.equal(m.vUsed, 16); assert.equal(m.income, 0); assert.equal(voucherBalance(s), 64);
+});

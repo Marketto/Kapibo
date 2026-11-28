@@ -243,11 +243,11 @@ function viewMonth() {
   <div class="card"><h3>${t("m.quick")}</h3><div class="chips">${list.filter(c => c.kind === "var").slice(0, 8).map(c => `<button class="chip" data-act="add" data-cat="${c.id}">${catIcon(c)}${esc(cname(c))}</button>`).join("")}</div></div>`;
 }
 const entryRow = e => { const c = catById(e.cat); return `<li><button class="item" data-act="edit" data-id="${e.id}" style="--c:${c.color}"><span class="emo">${catIcon(c)}</span>
-  <span class="name">${esc(e.note || cname(c))}<br><small class="muted">${esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" }))} · ${esc(cname(c))}${e.items ? " · " + t("m.items", { n: e.items.length }) : ""}</small></span><span class="amt">${money(e.amt)}</span></button></li>`; };
+  <span class="name">${esc(e.note || cname(c))}<br><small class="muted">${esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" }))} · ${esc(cname(c))}${e.items ? " · " + t("m.items", { n: e.items.length }) : ""}${e.vouch ? " · " + ic("ticket") + " " + money(e.vouch) : ""}</small></span><span class="amt">${money(e.amt)}</span></button></li>`; };
 const INC = [["salary", "payslip"], ["extra", "sparkle"], ["refunds", "coin"], ["vIn", "ticket"], ["vUsed", "ticket"], ["start", "bank"]];
 const incIc = k => ic((INC.find(x => x[0] === k) || INC[1])[1]);
 const incRow = e => `<li><button class="item" data-act="inc" data-id="${esc(e.id)}"><span class="emo">${incIc(e.k)}</span>
-  <span class="name">${esc(e.note || t("inc.k." + e.k))}<br><small class="muted">${e.k === "start" ? esc(e.auto ? t("meta.auto") : t("inc.startHint")) : esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" })) + " · " + esc(t("inc.k." + e.k))}</small></span><span class="amt ${e.k === "vUsed" ? "" : "pos"}">${money(e.amt)}</span></button></li>`;
+  <span class="name">${esc(e.note || t("inc.k." + e.k))}<br><small class="muted">${e.k === "start" ? esc(e.auto ? t("meta.auto") : t("inc.startHint")) : esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" })) + " · " + esc(t("inc.k." + e.k))}</small></span><span class="amt ${e.k === "vUsed" ? "" : "pos"}">${e.k === "vUsed" ? "−" : ""}${money(e.amt)}</span></button></li>`;
 const empty = key => `<div class="empty"><div class="hero-kapi">${kapi.KAPI_SVG}</div><p>${t(key)}</p></div>`;
 
 async function catDetail(id) {
@@ -294,6 +294,7 @@ async function entryDialog(e = {}) {
     <fieldset><legend>${t("e.cat")}</legend>${catChips("cat", [e.cat || "food"])}${totLine}</fieldset>
     <div class="grid2"><label class="f">${t("e.date")}<input type="date" name="d" value="${e.d || (cur === monthOf(today()) ? today() : cur + "-01")}" required></label>
     <label class="f">${t("e.note")}<input name="note" value="${esc(e.note || "")}" maxlength="80"></label></div>
+    <label class="f">${ic("ticket")} ${t("s.vouchersPaid")} <span class="hint">${t("meta.vhint", { v: money(S().settings.voucher || 8) })}</span><input name="vouch" inputmode="decimal" autocomplete="off" value="${e.vouch ? fmtNum(e.vouch, locale()) : ""}" placeholder="0,00"></label>
     ${e.items ? `<details><summary>${t("m.items", { n: e.items.length })}</summary><ul>${e.items.map(i => `<li>${esc(i.n)} — ${money(i.a)}</li>`).join("")}</ul></details>` : ""}`,
     { extra: isNew ? "" : `<button class="btn danger" value="del" formnovalidate>${t("ui.delete")}</button>`,
       onOpen: f => bindTot(f, (c, m) => t("inc.monthTot", { amt: money(monthSummary(S(), m).byCat[c] || 0) })) });
@@ -301,7 +302,9 @@ async function entryDialog(e = {}) {
   if (r._btn === "del") { store.remove("entries", e.id); ch.cheer("delete"); toast(t("e.deleted"), { label: t("ui.undo"), run: () => store.put("entries", { ...e, del: 0 }) }); return; }
   const amt = num(r.amt); if (amt == null) return toast(t("e.badAmount"));
   const before = nLive(), cat = r.cat?.[0] || "other";
-  store.put("entries", { ...e, amt: round2(amt), cat, d: r.d, m: monthOf(r.d), note: r.note.trim(), src: e.src || "manual" });
+  const vr = String(r.vouch || "").trim(), vc = vr.match(/^(\d+)\s*[x×*]$/i), vouch = vr ? (vc ? round2(+vc[1] * (S().settings.voucher || 8)) : num(vr)) : 0;
+  if (vouch == null || vouch < 0) return toast(t("e.badAmount"));
+  store.put("entries", { ...e, amt: round2(amt), cat, d: r.d, m: monthOf(r.d), note: r.note.trim(), src: e.src || "manual", vouch: vouch ? round2(Math.min(vouch, amt)) : undefined });
   if (r.note.trim()) store.learn(r.note, [r.cat?.[0]]);
   if (isNew && monthOf(r.d) !== cur) { cur = monthOf(r.d); render(); }
   if (isNew) afterSave({ say: addSay(cat), before, cats: [cat], m: monthOf(r.d) }); else { ch.cheer("edit"); unlock(); }
@@ -323,7 +326,7 @@ async function incomeDialog(e = {}) {
   const amt0 = e.k === "start" ? (S().months[cur]?.start ?? monthSummary(S(), cur).start) : e.amt;
   const r = await dialog(isNew ? t("inc.new") : t("inc.edit"), `
     <label class="f">${t("e.amount")}<input class="amt" name="amt" inputmode="decimal" autocomplete="off" required value="${amt0 != null ? fmtNum(amt0, locale()) : ""}" placeholder="0,00"></label>
-    <fieldset><legend>${t("inc.kind")}</legend><div class="catgrid" data-multi="k" data-single="1" role="group">${INC.map(([k, i]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === k0}">${ic(i)} ${t("inc.k." + k)}</button>`).join("")}</div>${totLine}</fieldset>
+    <fieldset><legend>${t("inc.kind")}</legend><div class="catgrid" data-multi="k" data-single="1" role="group">${INC.filter(([k]) => k !== "vUsed" || e.k === "vUsed").map(([k, i]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === k0}">${ic(i)} ${t("inc.k." + k)}</button>`).join("")}</div>${totLine}</fieldset>
     <div class="grid2"><label class="f">${t("e.date")}<input type="date" name="d" value="${e.d || (cur === monthOf(today()) ? today() : cur + "-01")}" required></label>
     <label class="f">${t("e.note")}<input name="note" value="${esc(e.note || "")}" maxlength="80"></label></div>
     <p class="hint">${t("meta.vhint", { v: money(vv) })}</p>`,
@@ -582,8 +585,10 @@ function saveReceipt() {
   // impara solo dalle correzioni: categoria cambiata per un prodotto, o per il negozio ("solo totale")
   for (const it of [...on, ...(r.lines || [])]) if (it.changed && !it.total) store.learn(it.name, it.cats);
   if (r.store && r.mode === "total" && on[0]?.changed) store.learn(storeKey(r.store), on[0].cats);
-  store.putMany("entries", Object.entries(g).map(([cat, x]) => ({ d, m, cat, amt: round2(x.amt), items: x.items, note: r.store || t("s.k.receipt"), src: "receipt", doc })));
-  if (r.vouchers) store.put("incomes", { k: "vUsed", amt: round2(r.vouchers), d, m, note: r.store || t("s.k.receipt"), src: "receipt", doc });
+  // buoni pasto usati: divisi tra le spese dello scontrino in proporzione all'importo
+  const es = Object.entries(g).map(([cat, x]) => ({ d, m, cat, amt: round2(x.amt), items: x.items, note: r.store || t("s.k.receipt"), src: "receipt", doc })), tot = es.reduce((a, x) => a + x.amt, 0);
+  if (r.vouchers > 0 && tot > 0) { let left = round2(Math.min(r.vouchers, tot)); es.sort((a, b) => a.amt - b.amt).forEach((x, i) => { const v = i === es.length - 1 ? left : round2(Math.min(x.amt, r.vouchers * x.amt / tot)); if (v > 0) x.vouch = v; left = round2(left - v); }); }
+  store.putMany("entries", es);
   const sum = round2(on.reduce((a, i) => a + i.amount, 0));
   scanState = null; cur = m; tab = "month"; kapi.confetti(); go("month");
   afterSave({ say: [sum > 100 ? "receiptBig" : "receipt", { n: on.length, sum: money(sum) }, 1], before, cats: Object.keys(g), m });

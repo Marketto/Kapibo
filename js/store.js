@@ -31,7 +31,7 @@ export function normalize(s) {
 }
 
 /** Tipi di entrata (raccolta incomes, record {id,m,d,k,amt,note,src}); vUsed = buoni pasto spesi. Il saldo iniziale
- *  resta nel mese (months[m].start): è un saldo, non una somma. */
+ *  resta nel mese (months[m].start): è un saldo, non una somma. I buoni usati nuovi stanno nelle spese (entries[].vouch). */
 export const INC_KINDS = ["salary", "extra", "refunds", "vIn", "vUsed"];
 /** Schema 1 → 2: i campi del mese (stipendio, extra, rimborsi, buoni) diventano entrate con id fisso "mig-<mese>-<tipo>",
  *  così due dispositivi che migrano lo stesso mese non creano doppioni; una modifica più recente dell'entrata vince. */
@@ -140,6 +140,8 @@ export function incomeTotals(s, m) {
   const meta = s.months?.[m] || {}, o = {};
   for (const k of INC_KINDS) o[k] = typeof meta[k] === "number" && isFinite(meta[k]) ? meta[k] : 0;
   for (const r of s.incomes || []) if (!r.del && r.m === m && o[r.k] != null) o[r.k] += r.amt;
+  // buoni pasto usati: sono un modo di pagare le spese (entries[].vouch); i vecchi movimenti vUsed contano ancora
+  for (const e of s.entries || []) if (!e.del && e.m === m && e.vouch > 0) o.vUsed += e.vouch;
   for (const k of INC_KINDS) o[k] = round2(o[k]);
   return o;
 }
