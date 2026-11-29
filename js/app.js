@@ -252,8 +252,12 @@ const empty = key => `<div class="empty"><div class="hero-kapi">${kapi.KAPI_SVG}
 
 async function catDetail(id) {
   const c = catById(id), es = live(S().entries).filter(e => e.m === cur && e.cat === id).sort((a, b) => (a.d < b.d ? 1 : -1));
-  const r = await dialog(`${cname(c)}`, `<ul class="list">${es.map(entryRow).join("")}</ul>`, { ok: t("m.addHere"), cancel: t("ui.close") });
-  if (r) entryDialog({ cat: id });
+  // le righe sono pulsanti dentro il modulo del dialogo: il loro valore dice quale spesa aprire (senza, valevano «Aggiungi qui»)
+  const rows = es.map(e => entryRow(e).replace('data-act="edit"', `value="e:${esc(e.id)}" formnovalidate`)).join("");
+  const r = await dialog(`${cname(c)}`, `<ul class="list">${rows}</ul>`, { ok: t("m.addHere"), cancel: t("ui.close") });
+  if (!r) return;
+  if (r._btn?.startsWith("e:")) { const e = S().entries.find(x => x.id === r._btn.slice(2)); if (e) return entryDialog(e); }
+  if (!r._btn) entryDialog({ cat: id });
 }
 
 // ---------- dialoghi ----------
