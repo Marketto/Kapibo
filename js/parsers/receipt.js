@@ -231,3 +231,16 @@ export function orderText(lines, width) {
   if (!names.length || names.length !== prices.length) return "";
   return [...left.slice(0, hi + 1).map(r => r.text), ...names.map((r, i) => r.text + "   " + prices[i].t), "TOTALE COMPLESSIVO   " + tot.t].join("\n");
 }
+
+/** Scontrino lungo in più foto (dall'alto in basso): unisce le voci togliendo quelle ripetute dove le foto si
+ *  sovrappongono (fine di a = inizio di b, stesso importo e nome simile). Negozio e data dalla prima, totale e buoni
+ *  dall'ultima che li ha. */
+export function joinReceipts(a, b) {
+  const A = a.items || [], B = b.items || [], key = s => String(s || "").toLowerCase().replace(/[^\p{L}]/gu, "");
+  const same = (x, y) => { if (Math.abs(x.amount - y.amount) > 0.005) return false; const p = key(x.name), q = key(y.name); return !p || !q || lcs(p, q) >= Math.min(p.length, q.length) * 0.6; };
+  let k = 0;
+  for (let n = Math.min(A.length, B.length, 12); n > 0 && !k; n--) { let ok = true; for (let i = 0; i < n && ok; i++) ok = same(A[A.length - n + i], B[i]); if (ok) k = n; }
+  const items = [...A, ...B.slice(k)];
+  return { ...a, items, total: b.total ?? a.total, date: a.date || b.date, store: a.store || b.store,
+    vouchers: b.vouchers || a.vouchers || 0, sum: round2(items.reduce((s, x) => s + x.amount, 0)), overlap: k };
+}

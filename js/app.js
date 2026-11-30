@@ -192,6 +192,14 @@ async function onAction(e) {
       if (r?._btn === "cam" || r?._btn === "file") startScan(b.dataset.kind, r._btn === "cam");
     },
     scanBack: scanStop,
+    scanMore: async () => {
+      if (!scanState?.res || scanState.busy) return;
+      const r = await dialog(t("s.morePart"), `<p class="hint">${esc(t("s.moreHint"))}</p>`, { ok: null, cancel: t("ui.cancel"),
+        extra: `<div class="src-pick"><button class="btn" value="cam">${ic("photo")} ${esc(t("s.srcCam"))}</button><button class="btn soft" value="file">${ic("file")} ${esc(t("s.srcFile"))}</button></div>` });
+      if (r?._btn !== "cam" && r?._btn !== "file") return;
+      const prev = scanState, file = await pickFile(r._btn === "cam"); if (!file || scanState !== prev) return;
+      runScan("receipt", file, 0, prev);
+    },
     meter: () => meterDialog(S().meters.find(x => x.id === id)),
     reading: () => readingDialog(id),
     bill: () => billDialog(S().bills.find(x => x.id === id)),
@@ -392,7 +400,7 @@ function pickFile(cam) {
 // pagina, alla riapertura si riprende la stessa foto (pendingResume).
 let scanGen = 0, scanDog = 0, scanBg = null;
 const scanTick = () => { if (scanState?.busy) { scanState.tick = Date.now(); scanBg?.aggiorna(`${t("s.reading")} ${scanState.pct || 0}%`); } };
-function scanStop() { if (scanState?.busy) { scanGen++; scanEnd(); } scanState = null; render(); }
+function scanStop() { const back = scanState?.busy ? scanState.join : null; if (scanState?.busy) { scanGen++; scanEnd(); } scanState = back || null; render(); }
 function scanEnd() { clearInterval(scanDog); wakeOff(); pendingClear(); try { if (scanBg?.attivo()) scanBg.finisci(); } catch { /* niente */ } }
 async function startScan(kind, cam) {
   const file = await pickFile(cam); if (!file) return;
@@ -413,11 +421,12 @@ async function pendingResume() {
   const file = p.blob instanceof File ? p.blob : new File([p.blob], p.name || "scontrino", { type: p.type || p.blob.type });
   toast(t("s.resume")); go("scan"); runScan(p.kind, file, 0);
 }
-async function runScan(kind, file, tries) {
+async function runScan(kind, file, tries, join = null) {
   const gen = ++scanGen;
   wakeOn(); pendingSave(kind, file);
   if (scanState?.url && scanState.file === file) URL.revokeObjectURL(scanState.url);
-  scanState = { kind, busy: true, pct: 3, file, tries, tick: Date.now(), url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null };
+  // join = scontrino già letto a cui si aggiunge questo pezzo (scontrini lunghi in più foto)
+  scanState = { kind, busy: true, pct: 3, file, tries, tick: Date.now(), url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null, join };
   kapi.mood("think"); kapi.say("kapi.think"); render();
   const ocr = await import("./ocr.js");
   const engOk = (() => { try { return localStorage.getItem("kapibo.ocrOk") === ocr.ocrLang(lang()); } catch { return false; } })();
@@ -478,10 +487,22 @@ async function runScan(kind, file, tries) {
     if (kind === "receipt" && ai.ready()) { try { const o = await ai.structureReceipt(text, cats().map(c => c.id), LANGS[lang()]); if (o.items.length) res = { ...res, ...o, ai: true }; } catch (e) { toast(t(e.code || "ai.fail")); } }
     if (gen !== scanGen) return; scanEnd();
     try { localStorage.setItem("kapibo.ocrOk", lng); } catch { /* niente */ }
-    scanState = { ...scanState, busy: false, text, res };
-    if (kind === "receipt") prepReceipt();
+    let parts = scanState.url ? [scanState.url] : [], wasTotal = false, added = 0;
+    if (join) {
+      const pr = join.res; wasTotal = pr.mode === "total";
+      const before = { ...pr, items: wasTotal ? pr.lines || [] : pr.items };
+      const n0 = before.items.length;
+      const { joinReceipts } = await import("./parsers/receipt.js");
+      res = joinReceipts(before, res); added = res.items.length - n0;
+      text = join.text + "\n— — —\n" + text; parts = [...(join.parts || (join.url ? [join.url] : [])), ...parts];
+      if (!res.store && pr.store) res.store = pr.store;
+      res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
+    }
+    scanState = { ...scanState, busy: false, text, res, parts, join: null, url: parts[0] || scanState.url };
+    if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
-    if (kind === "receipt") setTimeout(askReceiptMode, 300);
+    if (kind === "receipt" && !join) setTimeout(askReceiptMode, 300);
+    if (join) toast(t("s.partJoined", { n: added }));
     if (hasResult()) {
       const n = (S().settings.scans || 0) + 1; store.setSettings({ scans: n });
       if (n === 1) ch.cheer("firstScan", {}, { big: true }); else kapi.say("kapi.found");
@@ -489,7 +510,9 @@ async function runScan(kind, file, tries) {
     } else kapi.say("kapi.notFound");
   } catch (err) {
     if (gen !== scanGen) return; scanEnd();
-    console.error(err); scanState = { ...scanState, busy: false, error: true }; kapi.mood("idle"); kapi.say("kapi.oops");
+    console.error(err);
+    if (join) { scanState = join; toast(t("s.partFail")); kapi.mood("idle"); render(); return; }
+    scanState = { ...scanState, busy: false, error: true }; kapi.mood("idle"); kapi.say("kapi.oops");
   }
   if (gen === scanGen) render();
 }
@@ -498,8 +521,8 @@ const hasResult = () => { const r = scanState?.res; if (!r) return false; return
 function prepReceipt() {
   const r = scanState.res, rules = store.rulesMap(), shop = r.store || (isGrocer(scanState.text.slice(0, 200)) ? "supermercato" : "");
   const g = guessReceipt(r.items, shop, rules);
-  r.items = r.items.map((it, i) => ({ ...it, i, on: true, cats: it.cats?.length ? it.cats : g.cats[i] }));
-  r.main = g.main; r.mode = "items"; r.date ||= today();
+  r.items = r.items.map((it, i) => ({ ...it, i, on: it.on ?? true, cats: it.cats?.length ? it.cats : g.cats[i] }));
+  r.main = g.main; r.mode = "items"; delete r.lines; r.date ||= today();
 }
 // "Solo il totale": una riga sola con la categoria suggerita da prodotti e negozio; le voci restano da parte
 function setReceiptMode(mode) {
@@ -533,7 +556,8 @@ function reviewReceipt() {
   const diff = r.total != null ? round2(r.total - round2(r.items.reduce((a, b) => a + b.amount, 0))) : null;
   scanState.after = bindReceipt;
   return `<div class="card"><h2>${ic("receipt")} ${t("s.k.receipt")}</h2>
-    ${scanState.url ? `<img class="preview" src="${scanState.url}" alt="${esc(t("s.photoAlt"))}">` : ""}
+    ${scanState.parts?.length > 1 ? `<div class="parts" role="group" aria-label="${esc(t("s.parts", { n: scanState.parts.length }))}">${scanState.parts.map((u, i) => `<img src="${u}" alt="${esc(t("s.photoAlt"))} ${i + 1}">`).join("")}</div><p class="muted">${t("s.parts", { n: scanState.parts.length })}</p>` : scanState.url ? `<img class="preview" src="${scanState.url}" alt="${esc(t("s.photoAlt"))}">` : ""}
+    <button class="btn soft small" type="button" data-act="scanMore">${ic("photo")} ${t("s.morePart")}</button>
     <div class="grid2"><label class="f">${t("e.date")}<input type="date" id="rDate" value="${r.date}"></label><label class="f">${t("s.store")}<input id="rStore" value="${esc(r.store || "")}"></label></div>
     <div class="seg" role="group" aria-label="${esc(t("s.modeT"))}">${["items", "total"].map(m => `<button type="button" class="chip" data-mode="${m}" aria-pressed="${r.mode === m}">${ic(m === "items" ? "sheet" : "coin")} ${t(m === "items" ? "s.modeItems" : "s.modeTotal")}</button>`).join("")}</div>
     ${r.mode === "total" && r.lines?.length ? `<details class="muted"><summary>${t("s.modeLines", { n: r.lines.filter(i => i.on).length })}</summary><p>${r.lines.filter(i => i.on).map(i => esc(i.name)).join(", ")}</p></details>` : ""}

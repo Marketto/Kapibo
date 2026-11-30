@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { parseReceipt, mergeReceipts } from "../js/parsers/receipt.js";
+import { parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -217,4 +217,15 @@ test("unione: con il totale letto male vince la lettura da sola più vicina, sen
   const bad2 = { items: [{ name: "Pio O. 006", amount: 5 }, { name: "Cose D18", amount: 3.3 }], total: null, sum: 8.3 };
   const m = mergeReceipts([good, good, bad, bad, bad2, bad2]);
   assert.deepEqual(m.items.map(i => i.amount), [12.34, 5, 0.1]);
+});
+
+test("scontrino lungo in due foto: righe sovrapposte tolte, totale dall'ultima", () => {
+  const top = parseReceipt(["SUPERMERCATO PROVA", "VIA DEI TEST 1", "CITTA", "DESCRIZIONE PREZZO", "LATTE INTERO 1,29", "PASTA DI SEMOLA 0,99", "BISCOTTI 2,49", "MELE GOLDEN 1,80"].join("\n"));
+  const bottom = parseReceipt(["BISCOTTI 2,49", "MELE GOLDFN 1,80", "ACQUA NATURALE 0,35", "DETERSIVO PIATTI 1,99", "TOTALE 8,91", "BUONI PASTO 8,00"].join("\n"));
+  const j = joinReceipts(top, bottom);
+  assert.equal(j.overlap, 2);
+  assert.deepEqual(j.items.map(i => i.amount), [1.29, 0.99, 2.49, 1.8, 0.35, 1.99]);
+  assert.equal(j.total, 8.91); assert.equal(j.sum, 8.91); assert.equal(j.vouchers, 8); assert.equal(j.store, "SUPERMERCATO PROVA");
+  // senza sovrapposizione: si accodano tutte
+  assert.equal(joinReceipts(top, parseReceipt("ACQUA NATURALE 0,35\nTOTALE 6,92")).items.length, 5);
 });

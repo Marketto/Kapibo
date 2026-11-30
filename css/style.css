@@ -163,6 +163,8 @@ main { padding: 6px 14px 20px; max-width: 760px; margin: 0 auto; outline: none; 
 .progress { height: 12px; border-radius: 12px; background: var(--c-line); overflow: hidden; }
 .progress > i { display: block; height: 100%; width: var(--w, 5%); background: linear-gradient(90deg, var(--c-yuzu), var(--c-pri)); transition: width .3s; }
 .preview { max-width: 100%; max-height: 220px; border-radius: var(--r-s); display: block; margin: 8px auto; }
+.parts { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+.parts img { height: 120px; width: auto; border-radius: var(--r-s); flex: none; }
 .ritem { display: grid; grid-template-columns: auto minmax(0, 1fr) 96px; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
 .ritem.off { opacity: .45; }
 .ritem .chips { grid-column: 2 / 4; }

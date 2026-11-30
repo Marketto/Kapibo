@@ -8,7 +8,7 @@
 | `js/money.js` | Importi | `parseAmount`, `findAmounts`, `fmt`, `fmtNum`, `round2` |
 | `js/parsers/*.js` | Testo → dati (puri, testati) | `parseReceipt`, `parsePayslip`, `parseStatement`, `parseBill`, `parseMeter`, `util.parseMonth` |
 | `js/ocr.js` | Ponte verso Schiaccia PDF: `scansione()` carica `window.Scansione`; motore Tesseract condiviso (riserva CDN) | `recognize`, `page`, `words`, `variant`, `prepare` (riserva), `pdfText`, `ocrLang`, `sfondo` (Sfondo di Schiaccia, secondo piano), `engineCached` |
-| `js/parsers/receipt.js` | Scontrini: righe, catene, unione delle letture | `parseReceipt`, `findChain`, `layoutText`, `orderText`, `mergeReceipts` |
+| `js/parsers/receipt.js` | Scontrini: righe, catene, unione delle letture | `parseReceipt`, `findChain`, `layoutText`, `orderText`, `mergeReceipts`, `joinReceipts` (scontrino lungo in più foto) |
 | `js/importer.js` | Vecchio foglio → record | `readWorkbook`, `importSheets`, `fillMerges` |
 | `js/stats.js` | Serie, medie, consumi, consigli | `series`, `catAverages`, `usage`, `unitPrice`, `tips`, `voucherBalance` |
 | `js/charts.js` | SVG | `donut`, `hbars`, `timeline` |
