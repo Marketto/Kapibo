@@ -229,3 +229,24 @@ test("scontrino lungo in due foto: righe sovrapposte tolte, totale dall'ultima",
   // senza sovrapposizione: si accodano tutte
   assert.equal(joinReceipts(top, parseReceipt("ACQUA NATURALE 0,35\nTOTALE 6,92")).items.length, 5);
 });
+
+test("scontrino lungo: sovrapposizione trovata anche con righe sporche in mezzo", () => {
+  const it = (name, amount) => ({ name, amount });
+  const a = { items: [it("Latte", 1.25), it("Yogurt Greco", 3.89), it("Farina", 0.59), it("Crema", 1.78), it("Uova Terra", 3.98), it("Roupon Xx", 8.91)], total: null };
+  const b = { items: [it("A Pz Eur", 34.97), it("Yogurt Greco", 3.84), it("Farina", 0.59), it("Wo", 6.01), it("Crema", 1.78), it("Yova Terra", 3.98), it("Tortilla", 1.39), it("Tortilla", 1.39)], total: 18.1 };
+  const j = joinReceipts(a, b);
+  assert.deepEqual(j.items.map(i => i.amount), [1.25, 3.89, 0.59, 1.78, 3.98, 1.39, 1.39]);
+  assert.equal(j.total, 18.1);
+});
+
+test("formato Lidl: codice articolo, IVA, «Cad … Pz.», coupon sotto la voce, colonna dei prezzi scivolata", () => {
+  const r = parseReceipt(["SUPERMERCATO PROVA", "VIA DEI TEST 1", "DOCUMENTO COMMERCIALE", "DESCRIZIONE IVA PREZZO",
+    "SET PENTOLE ACCIAIO-0512345", "22%   9,99", "Coupon Points  22%  -0,05",
+    "MENSOLA LEGNO-0498765", "22%  19,98", "Cad 9,99 Pz. 2",
+    // da qui la colonna dei prezzi è salita di una riga: ogni riga mostra l'importo della riga sotto
+    "Coupon Points  22%  1,69", "TORRONE MANDORLE   10%  -0,01", "Coupon Points   10%  2,99", "CUBETTI FORMAGGIO   4%  -@,02", "Coupon Points   4%  1,20", "PANE COMUNE   4%  -0,01", "Coupon Points   4%  0,89",
+    "YOGURT BIANCO   10%", "TOTALE COMPLESSIVO 36,65"].join("\n"));
+  assert.deepEqual(r.items.map(i => [i.name, i.amount]), [["Set Pentole Acciaio", 9.94], ["Mensola Legno", 19.98], ["Torrone Mandorle", 1.68], ["Cubetti Formaggio", 2.97], ["Pane Comune", 1.19], ["Yogurt Bianco", 0.89]]);
+  assert.equal(r.total, 36.65); assert.equal(r.sum, 36.65);
+  assert.equal(r.items[1].qty, 2);
+});

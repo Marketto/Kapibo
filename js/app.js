@@ -188,7 +188,7 @@ async function onAction(e) {
       // dai tipi grandi: si sceglie sempre se scattare o prendere una foto già fatta / un PDF
       if (b.dataset.cam !== "1" || b.dataset.direct) return startScan(b.dataset.kind, b.dataset.cam === "1");
       const r = await dialog(t("s.k." + b.dataset.kind), `<p class="hint">${esc(t("s.srcHint"))}</p>`, { ok: null, cancel: null,
-        extra: `<div class="src-pick"><button class="btn" value="cam">${ic("photo")} ${esc(t("s.srcCam"))}</button><button class="btn soft" value="file">${ic("file")} ${esc(t("s.srcFile"))}</button></div>` });
+        extra: `${b.dataset.kind === "receipt" ? `<p class="hint">${esc(t("s.pickMany"))}</p>` : ""}<div class="src-pick"><button class="btn" value="cam">${ic("photo")} ${esc(t("s.srcCam"))}</button><button class="btn soft" value="file">${ic("file")} ${esc(t("s.srcFile"))}</button></div>` });
       if (r?._btn === "cam" || r?._btn === "file") startScan(b.dataset.kind, r._btn === "cam");
     },
     scanBack: scanStop,
@@ -197,8 +197,8 @@ async function onAction(e) {
       const r = await dialog(t("s.morePart"), `<p class="hint">${esc(t("s.moreHint"))}</p>`, { ok: null, cancel: t("ui.cancel"),
         extra: `<div class="src-pick"><button class="btn" value="cam">${ic("photo")} ${esc(t("s.srcCam"))}</button><button class="btn soft" value="file">${ic("file")} ${esc(t("s.srcFile"))}</button></div>` });
       if (r?._btn !== "cam" && r?._btn !== "file") return;
-      const prev = scanState, file = await pickFile(r._btn === "cam"); if (!file || scanState !== prev) return;
-      runScan("receipt", file, 0, prev);
+      const prev = scanState, files = await pickFiles(r._btn === "cam", true); if (!files.length || scanState !== prev) return;
+      scanQueue = files.slice(1); runScan("receipt", files[0], 0, prev);
     },
     meter: () => meterDialog(S().meters.find(x => x.id === id)),
     reading: () => readingDialog(id),
@@ -390,21 +390,27 @@ function viewScan() {
     <p class="hint">${t("s.privacy")}</p></div>`;
 }
 
-function pickFile(cam) {
+function pickFile(cam) { return pickFiles(cam, false).then(f => f[0] || null); }
+/** Più foto insieme (scontrino lungo): in ordine di scatto, dall'alto in basso. */
+function pickFiles(cam, multi) {
   const inp = cam ? $("#fileCam") : $("#fileAny");
-  return new Promise(res => { inp.value = ""; inp.onchange = () => res(inp.files[0] || null); inp.oncancel = () => res(null); inp.click(); });
+  inp.multiple = !cam && !!multi;
+  return new Promise(res => { inp.value = ""; inp.onchange = () => res([...inp.files].sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0) || a.name.localeCompare(b.name, undefined, { numeric: true }))); inp.oncancel = () => res([]); inp.click(); });
 }
+// foto di uno scontrino lungo ancora da leggere e unire, una dopo l'altra
+let scanQueue = [];
 
 // lettura in secondo piano come Schiaccia PDF: tono muto (Sfondo) + schermo acceso (Wake Lock); niente ripartenze
 // al ritorno. Ogni lettura ha un numero: quelle abbandonate non scrivono più nulla. Se il sistema chiude comunque la
 // pagina, alla riapertura si riprende la stessa foto (pendingResume).
 let scanGen = 0, scanDog = 0, scanBg = null;
 const scanTick = () => { if (scanState?.busy) { scanState.tick = Date.now(); scanBg?.aggiorna(`${t("s.reading")} ${scanState.pct || 0}%`); } };
-function scanStop() { const back = scanState?.busy ? scanState.join : null; if (scanState?.busy) { scanGen++; scanEnd(); } scanState = back || null; render(); }
+function scanStop() { scanQueue = []; const back = scanState?.busy ? scanState.join : null; if (scanState?.busy) { scanGen++; scanEnd(); } scanState = back || null; render(); }
 function scanEnd() { clearInterval(scanDog); wakeOff(); pendingClear(); try { if (scanBg?.attivo()) scanBg.finisci(); } catch { /* niente */ } }
 async function startScan(kind, cam) {
-  const file = await pickFile(cam); if (!file) return;
-  runScan(kind, file, 0);
+  const files = await pickFiles(cam, kind === "receipt"); if (!files.length) return;
+  scanQueue = files.slice(1);
+  runScan(kind, files[0], 0);
 }
 // come Schiaccia PDF: schermo acceso durante la lettura (Wake Lock) e lavoro salvato sul dispositivo, così se il
 // sistema chiude la pagina Kapibo riprende da sola la stessa foto alla riapertura (entro 15 minuti)
@@ -501,8 +507,10 @@ async function runScan(kind, file, tries, join = null) {
     scanState = { ...scanState, busy: false, text, res, parts, join: null, url: parts[0] || scanState.url };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
-    if (kind === "receipt" && !join) setTimeout(askReceiptMode, 300);
     if (join) toast(t("s.partJoined", { n: added }));
+    // altre foto scelte insieme: si leggono e si uniscono una dopo l'altra; la domanda «voci o totale» alla fine
+    if (kind === "receipt" && scanQueue.length) { const next = scanQueue.shift(), st = scanState; scanState.multi = true; setTimeout(() => { if (scanState === st) runScan("receipt", next, 0, st); }, 400); render(); return; }
+    if (kind === "receipt" && (!join || join.multi)) setTimeout(askReceiptMode, 300);
     if (hasResult()) {
       const n = (S().settings.scans || 0) + 1; store.setSettings({ scans: n });
       if (n === 1) ch.cheer("firstScan", {}, { big: true }); else kapi.say("kapi.found");
