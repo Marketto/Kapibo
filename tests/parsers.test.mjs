@@ -262,3 +262,9 @@ test("contatore: il display vince sui numeri di serie dell'etichetta", async () 
   // con l'ultima lettura: il valore più vicino sopra di lei
   assert.equal(parseMeter("@D 006988\n006983", { last: 6950 }).value, 6983);
 });
+
+test("contatori: rulli con le linee lette come 1, zeri davanti, cifra di rumore", async () => {
+  const { parseMeter } = await import("../js/parsers/meter.js");
+  assert.equal(parseMeter("7 012121211 \\ i").value, 2221);
+  assert.equal(parseMeter("ELS3034015709107\n'004596 - 35\nTariffa. F3").value, 4596);
+});

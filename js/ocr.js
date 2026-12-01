@@ -200,6 +200,15 @@ export async function meterDisplay(file) {
   const S = await scansione(); if (!S?.display) return null;
   return S.display(file instanceof HTMLCanvasElement ? file : await toCanvas(file, 1600));
 }
+/** Foto del contatore da leggere: piccola (le cifre grandi dei display sfuggono a Tesseract), pulita (Scansione.perOcr),
+ *  nel verso trovato da Schiaccia e anche capovolta (i rulli dell'acqua ingannano l'orientamento). */
+export async function meterViews(file) {
+  const S = await scansione(), c = await toCanvas(file, 933); if (!S) return [c];
+  const g = S.perOcr ? S.perOcr(c, 1) : c; let deg = 0;
+  try { deg = (await S.autoOrient(c))?.deg || 0; } catch { /* dritta */ }
+  const a = deg ? S.turnCanvas(g, deg, 0) : g, b = S.turnCanvas(g, (deg + 180) % 360, 0);
+  return [a, b];
+}
 /** Foto del contatore nel verso giusto (Scansione.autoOrient: anche capovolta o di lato). */
 export async function upright(file) {
   const cv = await toCanvas(file, 2000), S = await scansione(); if (!S?.autoOrient) return cv;

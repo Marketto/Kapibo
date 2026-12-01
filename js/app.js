@@ -511,8 +511,7 @@ async function runScan(kind, file, tries, join = null) {
     // contatori: due letture (solo cifre e normale), il parser sceglie il numero più completo
     if (kind === "meter" && file.type !== "application/pdf") {
       // contatori fotografati capovolti o di lato (rulli dell'acqua): il verso lo decide Schiaccia
-      const dritta = await ocr.upright(file);
-      text += "\n" + (await ocr.recognize(dritta, { lang: lng, mode: "text", onStatus })).text;
+      for (const v of await ocr.meterViews(file)) { if (gen !== scanGen) break; text += "\n" + (await ocr.recognize(v, { lang: lng, mode: "text", onStatus })).text; }
       // display del contatore elettronico: letto da solo, ritagliato e pulito; le sue righe valgono di più («@D »)
       const disp = await ocr.meterDisplay(file).catch(() => null);
       if (disp && gen === scanGen) {
