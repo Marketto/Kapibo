@@ -461,7 +461,7 @@ async function runScan(kind, file, tries, join = null) {
   const engOk = (() => { try { return localStorage.getItem("kapibo.ocrOk") === ocr.ocrLang(lang()); } catch { return false; } })();
   (engOk ? Promise.resolve(true) : ocr.engineCached(ocr.ocrLang(lang()))).then(ok => { if (scanState?.busy && gen === scanGen) { scanState.fresh = !ok; const h = $("#scanFirst"); if (h) h.hidden = ok; } });
   scanBg = await ocr.sfondo();
-  try { scanBg?.inizia({ app: "Kapibo", titolo: t("s.reading"), icone: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }], ferma: () => { if (gen === scanGen) scanStop(); } }); } catch { /* niente */ }
+  try { scanBg?.inizia({ app: "Kapibo", titolo: t("s.reading"), icone: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }], ferma: () => { if (gen === scanGen) scanStop(); }, soloNascosta: true }); } catch { /* niente */ }
   // sorveglianza: tre minuti senza passi avanti con la pagina visibile → errore con «Riprova con la stessa foto» (mai ripartenze da sole)
   clearInterval(scanDog);
   scanDog = setInterval(() => { if (gen !== scanGen || !scanState?.busy) return clearInterval(scanDog); if (document.hidden) { scanState.tick = Math.max(scanState.tick, Date.now() - 60000); return; } if (Date.now() - scanState.tick > 180000) { scanGen++; scanEnd(); scanState = { ...scanState, busy: false, error: true }; kapi.mood("idle"); kapi.say("kapi.oops"); render(); } }, 5000);
@@ -496,10 +496,12 @@ async function runScan(kind, file, tries, join = null) {
         async () => vote(await ocr.recognize(ocr.variant(pg, k * 1.33), { lang: lng, onStatus, psm: "6" })),
         async () => vote(await ocr.recognize(await ocr.prepare(ocr.variant(pg, k), "text", 1, false), { lang: lng, onStatus, psm: "4" })),
       ];
+      // foglio unito da Schiaccia: già pulito e alto migliaia di pixel, le letture ingrandite o ripreparate costano molto e non aggiungono
+      if (file.sheet) steps.length = 3;
       for (const st of steps) { if (gen !== scanGen) return; const ok = await st(); scanTick(); if (ok) break; }
       if (gen !== scanGen) return;
       // i conti non tornano ancora: anche la foto preparata da Kapibo (se il foglio era stato trovato male)
-      if (merged.total == null || Math.abs(merged.total - merged.sum) >= 0.02) { const o = await ocr.recognize(file, { lang: lng, onStatus }); texts.push(o.text); vote(o); }
+      if (!file.sheet && (merged.total == null || Math.abs(merged.total - merged.sum) >= 0.02)) { const o = await ocr.recognize(file, { lang: lng, onStatus }); texts.push(o.text); vote(o); }
       text = texts[0];
     } else if (pg) text = (await ocr.recognize(ocr.variant(pg, Math.min(2, Math.max(1, 1400 / pg.width))), { lang: lng, onStatus })).text;
     else text = (await ocr.recognize(file, { lang: lng, mode: kind === "meter" ? "digits" : "text", onStatus })).text;

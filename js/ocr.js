@@ -60,6 +60,17 @@ export async function recognize(src, { lang = "eng", mode = "text", onStatus, sc
   const r = await w.recognize(cv, {}, { text: true, blocks: mode !== "digits" });
   if (mode === "digits") await w.setParameters({ tessedit_char_whitelist: "" });
   touch();
+  // zero barrato (Ø) letto 8, 9 o 6: Schiaccia guarda la forma dei caratteri (R-SCN-49) e il testo si rifà con le parole corrette
+  const S = window.Scansione;
+  if (mode !== "digits" && S?.zeriBarrati && r.data.blocks) {
+    const old = r.data.blocks.flatMap(b => (b.paragraphs || []).flatMap(p => (p.lines || []).flatMap(l => (l.words || []).map(w => w.text))));
+    if (S.zeriBarrati(cv, r.data.blocks)) {
+      const neu = r.data.blocks.flatMap(b => (b.paragraphs || []).flatMap(p => (p.lines || []).flatMap(l => (l.words || []).map(w => w.text))));
+      let t = r.data.text, at = 0, out = "";
+      old.forEach((o, i) => { const j = t.indexOf(o, at); if (j < 0) return; out += t.slice(at, j) + neu[i]; at = j + o.length; });
+      r.data.text = out + t.slice(at);
+    }
+  }
   // righe con le parole e le loro posizioni (per gli scontrini arricciati: vedi layoutText in parsers/receipt.js)
   const lines = [];
   for (const b of r.data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || [])
@@ -217,7 +228,8 @@ export async function upright(file) {
 /** Più foto dello stesso scontrino → un foglio solo (Scansione.unisciFoto), come file da leggere; null se non si uniscono. */
 export async function unisciFoto(files, onStep) {
   const S = await scansione(); if (!S?.unisciFoto) return null;
-  const r = await S.unisciFoto(files, { onStep }); if (!r) return null;
+  // scontrino: foglio più alto che largo (verso più rapido), foto preparate più piccole, più tempo per il verso sui telefoni lenti
+  const r = await S.unisciFoto(files, { onStep, alto: true, max: 2400, orientMs: 90000 }); if (!r) return null;
   const b = await new Promise(res => r.canvas.toBlob(res, "image/jpeg", 0.92)); r.canvas.width = r.canvas.height = 0;
   if (!b) return null;
   const f = new File([b], "scontrino-unito.jpg", { type: "image/jpeg", lastModified: Date.now() }); f.sheet = true; return f;
