@@ -181,7 +181,7 @@ async function onAction(e) {
   const acts = {
     add: () => entryDialog({ cat: b.dataset.cat }),
     edit: () => entryDialog(S().entries.find(x => x.id === id)),
-    meta: () => incomeDialog(), inc: () => incomeDialog(id === "start" ? { k: "start" } : S().incomes.find(x => x.id === id)), album: () => go("more", "#stickers"),
+    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog() : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), album: () => go("more", "#stickers"),
     cat: () => catDetail(id),
     scanAgain: () => { if (scanState?.file) runScan(scanState.kind, scanState.file, 0); },
     kind: async () => {
@@ -245,7 +245,7 @@ function viewMonth() {
       <div class="stat"><small>${t("m.end")}</small><b>${s.end == null ? "—" : money(s.end)}</b></div>
     </div>
     ${unt != null && Math.abs(unt) >= 1 ? `<p class="muted" style="margin:.8em 0 0">${t(unt > 0 ? "m.untracked" : "m.overtracked", { amt: money(Math.abs(unt)) })}</p>` : ""}
-    <div class="btns"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn soft" data-act="meta">${ic("coin")} ${t("m.addIncome")}</button></div>
+    <div class="btns"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn soft" data-act="meta">${ic("coin")} ${t("m.addIncome")}</button><button class="btn soft" data-act="bal">${ic("bank")} ${t("bal.btn")}</button></div>
   </div>
   ${jar}
   <div class="card"><h2>${t("m.byCat")}</h2>
@@ -254,7 +254,7 @@ function viewMonth() {
     : empty("m.empty")}
   </div>
   ${recent.length ? `<div class="card"><h2>${t("m.recent")}</h2><ul class="list">${recent.map(entryRow).join("")}</ul></div>` : ""}
-  ${incs.length || s.start != null ? `<div class="card" id="incomes"><h2>${t("m.incomes")}</h2><ul class="list">${s.start != null ? incRow({ id: "start", k: "start", amt: s.start, d: cur + "-01", auto: S().months[cur]?.start == null }) : ""}${incs.map(incRow).join("")}</ul></div>` : ""}
+  ${incs.length || s.start != null || s.end != null ? `<div class="card" id="incomes"><h2>${t("m.incomes")}</h2><ul class="list">${s.start != null ? incRow({ id: "start", k: "start", amt: s.start, d: cur + "-01", auto: S().months[cur]?.start == null }) : ""}${incs.map(incRow).join("")}${s.end != null ? incRow({ id: "end", k: "end", amt: s.end, d: lastDay(cur), auto: S().months[cur]?.end == null }) : ""}</ul></div>` : ""}
   <div class="card"><h3>${t("m.quick")}</h3><div class="chips">${list.filter(c => c.kind === "var").slice(0, 8).map(c => `<button class="chip" data-act="add" data-cat="${c.id}">${catIcon(c)}${esc(cname(c))}</button>`).join("")}</div></div>`;
 }
 const entryRow = e => { const c = catById(e.cat); return `<li><button class="item" data-act="edit" data-id="${e.id}" style="--c:${c.color}"><span class="emo">${catIcon(c)}</span>
@@ -262,7 +262,7 @@ const entryRow = e => { const c = catById(e.cat); return `<li><button class="ite
 const INC = [["salary", "payslip"], ["extra", "sparkle"], ["refunds", "coin"], ["vIn", "ticket"], ["vUsed", "ticket"], ["start", "bank"]];
 const incIc = k => ic((INC.find(x => x[0] === k) || INC[1])[1]);
 const incRow = e => `<li><button class="item" data-act="inc" data-id="${esc(e.id)}"><span class="emo">${incIc(e.k)}</span>
-  <span class="name">${esc(e.note || t("inc.k." + e.k))}<br><small class="muted">${e.k === "start" ? esc(e.auto ? t("meta.auto") : t("inc.startHint")) : esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" })) + " · " + esc(t("inc.k." + e.k))}</small></span><span class="amt ${e.k === "vUsed" ? "" : "pos"}">${e.k === "vUsed" ? "−" : ""}${money(e.amt)}</span></button></li>`;
+  <span class="name">${esc(e.note || t("inc.k." + e.k))}<br><small class="muted">${BAL(e.k) ? esc(e.auto ? t("meta.auto") : t(e.k === "start" ? "inc.startHint" : "inc.endHint")) : esc(new Date(e.d).toLocaleDateString(locale(), { day: "numeric", month: "short" })) + " · " + esc(t("inc.k." + e.k))}</small></span><span class="amt ${e.k === "vUsed" ? "" : "pos"}">${e.k === "vUsed" ? "−" : ""}${money(e.amt)}</span></button></li>`;
 const empty = key => `<div class="empty"><div class="hero-kapi">${kapi.KAPI_SVG}</div><p>${t(key)}</p></div>`;
 
 async function catDetail(id) {
@@ -339,38 +339,63 @@ function bindTot(f, calc) {
   dlgTot(); $("#dlg").addEventListener("close", () => (dlgTot = null), { once: true });
 }
 
-/** Entrata del mese: importo + tipo (come una spesa). «Saldo iniziale» è un saldo: sostituisce, non si somma. */
+/** Entrata del mese: importo + tipo (come una spesa). «Saldo iniziale» e «Saldo finale» sono saldi del mese
+ *  (months[m].start / .end): sostituiscono, non si sommano. Il saldo finale vale anche come iniziale del mese dopo. */
+const BAL = k => k === "start" || k === "end";
 async function incomeDialog(e = {}) {
   const isNew = !e.id, vv = S().settings.voucher || 8, k0 = e.k || "salary";
-  const amt0 = e.k === "start" ? (S().months[cur]?.start ?? monthSummary(S(), cur).start) : e.amt;
+  const amt0 = BAL(e.k) ? (S().months[cur]?.[e.k] ?? monthSummary(S(), cur)[e.k]) : e.amt;
+  const d0 = e.d || (e.k === "end" ? lastDay(cur) : cur === monthOf(today()) ? today() : cur + "-01");
   const r = await dialog(isNew ? t("inc.new") : t("inc.edit"), `
     <label class="f">${t("e.amount")}<input class="amt" name="amt" inputmode="decimal" autocomplete="off" required value="${amt0 != null ? fmtNum(amt0, locale()) : ""}" placeholder="0,00"></label>
     <fieldset><legend>${t("inc.kind")}</legend><div class="catgrid" data-multi="k" data-single="1" role="group">${INC.filter(([k]) => k !== "vUsed" || e.k === "vUsed").map(([k, i]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === k0}">${ic(i)} ${t("inc.k." + k)}</button>`).join("")}</div>${totLine}</fieldset>
-    <div class="grid2"><label class="f">${t("e.date")}<input type="date" name="d" value="${e.d || (cur === monthOf(today()) ? today() : cur + "-01")}" required></label>
+    <div class="grid2"><label class="f">${t("e.date")}<input type="date" name="d" value="${d0}" required></label>
     <label class="f">${t("e.note")}<input name="note" value="${esc(e.note || "")}" maxlength="80"></label></div>
     <p class="hint">${t("meta.vhint", { v: money(vv) })}</p>`,
-    { extra: isNew || (e.k === "start" && S().months[cur]?.start == null) ? "" : `<button class="btn danger" value="del" formnovalidate>${t("ui.delete")}</button>`,
-      onOpen: f => bindTot(f, (k, m) => k === "start" ? t("inc.startNow", { amt: monthSummary(S(), m).start == null ? "—" : money(monthSummary(S(), m).start) }) : t("inc.monthTot", { amt: money(incomeTotals(S(), m)[k]) })) });
+    { extra: isNew || (BAL(e.k) && S().months[cur]?.[e.k] == null) ? "" : `<button class="btn danger" value="del" formnovalidate>${t("ui.delete")}</button>`,
+      onOpen: f => bindTot(f, (k, m) => BAL(k) ? t(k === "start" ? "inc.startNow" : "inc.endNow", { amt: monthSummary(S(), m)[k] == null ? "—" : money(monthSummary(S(), m)[k]) }) : t("inc.monthTot", { amt: money(incomeTotals(S(), m)[k]) })) });
   if (!r) return;
   if (r._btn === "del") {
-    if (e.k === "start") { const old = S().months[cur]?.start; store.setMonth(cur, { start: null }); toast(t("e.deleted"), { label: t("ui.undo"), run: () => store.setMonth(cur, { start: old }) }); return; }
+    if (BAL(e.k)) { const old = S().months[cur]?.[e.k]; store.setMonth(cur, { [e.k]: null }); toast(t("e.deleted"), { label: t("ui.undo"), run: () => store.setMonth(cur, { [e.k]: old }) }); return; }
     store.remove("incomes", e.id); ch.cheer("delete"); toast(t("e.deleted"), { label: t("ui.undo"), run: () => store.put("incomes", { ...e, del: 0 }) }); return;
   }
   const k = r.k?.[0] || "salary", raw = String(r.amt || "").trim(), cnt = raw.match(/^(\d+)\s*[x×*]$/i);
   const amt = cnt && (k === "vIn" || k === "vUsed") ? round2(+cnt[1] * vv) : num(raw);
   if (amt == null) return toast(t("e.badAmount"));
   const m = monthOf(r.d);
-  if (k === "start") {
-    if (e.id && e.k !== "start") store.remove("incomes", e.id);
-    store.setMonth(m, { start: round2(amt) });
-  } else {
-    if (e.k === "start") store.setMonth(cur, { start: null });
-    store.put("incomes", { ...(e.k === "start" ? {} : e), k, amt: round2(amt), d: r.d, m, note: r.note.trim(), src: e.src || "manual" });
-  }
+  if (BAL(e.k) && e.k !== k) store.setMonth(cur, { [e.k]: null });           // cambiato tipo: il saldo di prima si toglie
+  if (BAL(k)) {
+    if (e.id && !BAL(e.k)) store.remove("incomes", e.id);
+    store.setMonth(m, { [k]: round2(amt) });
+  } else store.put("incomes", { ...(BAL(e.k) ? {} : e), k, amt: round2(amt), d: r.d, m, note: r.note.trim(), src: e.src || "manual" });
   if (m !== cur) { cur = m; render(); }
   const sv = monthSummary(S(), m).savings;
   afterSave({ say: sv == null ? ["meta"] : sv > 0 ? ["saveUp", { amt: money(sv) }, 1] : sv < 0 ? ["saveDown"] : ["meta"] });
 }
+/** Saldi di fine mese dei conti (bancari, deposito, contanti): conti in settings.accounts [{id,name,kind}], saldi in
+ *  months[m].bal {id: saldo}; la somma è il saldo finale del mese (months[m].end), che vale come iniziale del mese dopo. */
+async function balanceDialog(m = cur) {
+  const accs = S().settings.accounts?.length ? S().settings.accounts : [{ id: "acc1", name: t("bal.bank"), kind: "bank" }, { id: "acc2", name: t("bal.cash"), kind: "cash" }];
+  const pm = prevMonth(m), now = S().months[m]?.bal || {}, before = S().months[pm]?.bal || {};
+  const row = (a, i) => `<div class="grid2 bal-row"><label class="f">${ic(a.kind === "cash" ? "coin" : "bank")} <span class="sr">${t("bal.name")}</span><input name="n_${i}" value="${esc(a.name)}" maxlength="40" aria-label="${esc(t("bal.name"))}"></label>
+    <label class="f"><span class="sr">${t("bal.amount")}</span><input name="v_${i}" inputmode="decimal" autocomplete="off" value="${now[a.id] != null ? fmtNum(now[a.id], locale()) : ""}" placeholder="${before[a.id] != null ? fmtNum(before[a.id], locale()) : "0,00"}" aria-label="${esc(t("bal.amount") + " " + a.name)}">
+    ${before[a.id] != null ? `<small class="muted">${esc(t("bal.prev", { amt: money(before[a.id]) }))}</small>` : ""}</label></div>`;
+  const r = await dialog(t("bal.title", { m: monthLabel(m, { month: "long", year: "numeric" }) }), `<p class="hint">${esc(t("bal.hint"))}</p>
+    ${accs.map(row).join("")}
+    <p class="muted">${t("bal.new")}</p>${row({ id: "_new", name: "", kind: "bank" }, accs.length)}`);
+  if (!r) return;
+  const list = [], bal = {};
+  for (let i = 0; i <= accs.length; i++) {
+    const name = String(r["n_" + i] || "").trim(), raw = String(r["v_" + i] || "").trim(), v = raw ? num(raw) : null;
+    if (i < accs.length) { const a = { ...accs[i], name: name || accs[i].name }; list.push(a); if (v != null) bal[a.id] = round2(v); }
+    else if (name) { const a = { id: uid(), name, kind: /contant|cash|portafog|wallet/i.test(name) ? "cash" : "bank" }; list.push(a); if (v != null) bal[a.id] = round2(v); }
+  }
+  const ids = Object.keys(bal);
+  store.setSettings({ accounts: list });
+  store.setMonth(m, ids.length ? { bal, end: round2(ids.reduce((a, k) => a + bal[k], 0)) } : { bal: null, end: null });
+  afterSave({ say: ["meta"] });
+}
+const lastDay = m => { const [y, mo] = m.split("-").map(Number); return m + "-" + String(new Date(y, mo, 0).getDate()).padStart(2, "0"); };
 
 async function catDialog(c) {
   const r = await dialog(c ? t("c.edit") : t("c.new"), `
