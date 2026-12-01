@@ -23,6 +23,7 @@ export const STEPS = [
   { id: "share", v: "1.5.0", sel: "#heroRow", top: true },
   { id: "mochi", v: "1.6.0", tab: "more", sel: "#oMochi" },
   { id: "income", v: "1.8.0", tab: "month", sel: 'main [data-act="meta"]' },
+  { id: "gap", v: "1.10.0", tab: "usage", sel: 'main [data-act="reading"]' },
   { id: "parts", v: "1.9.0", tab: "scan", sel: "main .kinds" },
   { id: "yoy", v: "1.4.0", tab: "stats", sel: "#yoy" },
   { id: "end", v: "1.0.0" },

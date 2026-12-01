@@ -44,3 +44,11 @@ test("buoni pasto usati: stanno nelle spese (vouch) e contano come uscita dei bu
   const m = monthSummary(s, "2030-05");
   assert.equal(m.vIn, 80); assert.equal(m.vUsed, 16); assert.equal(m.income, 0); assert.equal(voucherBalance(s), 64);
 });
+
+test("letture dimenticate: consumo diviso sui mesi senza letture", async () => {
+  const { usage } = await import("../js/stats.js");
+  const s = { readings: [{ id: "a", meter: "m", value: 100, d: "2030-08-01", m: "2030-08" }, { id: "b", meter: "m", value: 190, d: "2030-11-02", m: "2030-11", split: true }, { id: "c", meter: "m", value: 200, d: "2030-12-01", m: "2030-12" }] };
+  assert.deepEqual(usage(s, "m").map(x => [x.m, x.use]), [["2030-09", 30], ["2030-10", 30], ["2030-11", 30], ["2030-12", 10]]);
+  s.readings[1].split = false;
+  assert.deepEqual(usage(s, "m").map(x => [x.m, x.use]), [["2030-11", 90], ["2030-12", 10]]);
+});

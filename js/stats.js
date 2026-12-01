@@ -21,11 +21,21 @@ export function catAverages(list) {
 export function usage(s, meterId) {
   const rs = live(s.readings).filter(r => r.meter === meterId).sort((a, b) => (a.d < b.d ? -1 : 1));
   const out = [];
-  for (let i = 1; i < rs.length; i++) { const d = rs[i].value - rs[i - 1].value; if (d >= 0) out.push({ m: rs[i].m, d: rs[i].d, use: round2(d) }); }
+  for (let i = 1; i < rs.length; i++) {
+    const d = rs[i].value - rs[i - 1].value; if (d < 0) continue;
+    const gap = monthDiff(rs[i - 1].m, rs[i].m);
+    // lettura che copre più mesi (letture dimenticate) e scelta «dividi»: il consumo va in parti uguali sui mesi
+    // dopo la lettura precedente, fino a quello della nuova (come ogni lettura, che conta per il suo mese)
+    if (rs[i].split && gap >= 2) {
+      let left = round2(d), m = rs[i - 1].m;
+      for (let k = 1; k <= gap; k++) { m = addMonth(m); const part = k === gap ? left : round2(d / gap); left = round2(left - part); out.push({ m, d: rs[i].d, use: part, split: true }); }
+    } else out.push({ m: rs[i].m, d: rs[i].d, use: round2(d) });
+  }
   return out;
 }
 
 const FREQ = { m: 1, "2m": 2, q: 3, "6m": 6, y: 12 };
+const addMonth = m => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) + 1; if (mo > 12) { mo = 1; y++; } return y + "-" + String(mo).padStart(2, "0"); };
 export const monthDiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
 
 /** Consumo medio mensile dai contatori di un tipo (ultimi 12 mesi), o null. */

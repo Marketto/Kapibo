@@ -195,6 +195,12 @@ export async function pdfText(file, { lang = "eng", onStatus, maxPages = 12 } = 
 }
 
 // ---------- display del contatore (proprio di Kapibo) ----------
+/** La foto girata di 90, 180 o 270 gradi (contatori fotografati capovolti). */
+export async function turned(file, deg) {
+  const c = await toCanvas(file, 2000); if (!deg) return c;
+  const o = document.createElement("canvas"), q = deg % 180 !== 0; o.width = q ? c.height : c.width; o.height = q ? c.width : c.height;
+  const g = o.getContext("2d"); g.translate(o.width / 2, o.height / 2); g.rotate(deg * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2); return o;
+}
 /** Trova il display di un contatore elettronico (LCD retroilluminato verde, giallo o azzurro chiaro) e lo restituisce
  *  ritagliato, ingrandito e in bianco e nero (cifre nere su bianco), pronto per la lettura delle cifre. null se non c'è. */
 export async function meterDisplay(file) {

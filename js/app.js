@@ -5,7 +5,7 @@ import { guessCats, guessReceipt, storeKey, catName, catIcon, norm, isGrocer } f
 import * as bridge from "./bridge.js";
 import { fmt as fmtMoney, parseAmount, round2, fmtNum } from "./money.js";
 import * as kapi from "./mascot.js";
-import { series, catAverages, tips, usage, unitPrice, voucherBalance, billCostByMonth, billMonths, catTrends, productTrends, trendEnd, trendTips, TREND_WINDOWS, yoy, meterYoy } from "./stats.js";
+import { series, catAverages, tips, usage, unitPrice, voucherBalance, billCostByMonth, billMonths, catTrends, productTrends, trendEnd, trendTips, TREND_WINDOWS, yoy, meterYoy, monthDiff } from "./stats.js";
 import { donut, hbars, timeline } from "./charts.js";
 import { APP_VERSION, CHANGELOG } from "./version.js";
 import * as sync from "./sync/index.js";
@@ -192,6 +192,11 @@ async function onAction(e) {
       if (r?._btn === "cam" || r?._btn === "file") startScan(b.dataset.kind, r._btn === "cam");
     },
     scanBack: scanStop,
+    gapFix: async () => {
+      const r = S().readings.find(x => x.id === id); if (!r) return;
+      const split = await askGap(r.meter, r.value, r.d); if (split == null) return;
+      store.put("readings", { ...r, split }); afterSave({ say: ["reading"] });
+    },
     scanMore: async () => {
       if (!scanState?.res || scanState.busy) return;
       const r = await dialog(t("s.morePart"), `<p class="hint">${esc(t("s.moreHint"))}</p>`, { ok: null, cancel: t("ui.cancel"),
@@ -487,7 +492,9 @@ async function runScan(kind, file, tries, join = null) {
     }
     // contatori: due letture (solo cifre e normale), il parser sceglie il numero più completo
     if (kind === "meter" && file.type !== "application/pdf") {
-      text += "\n" + (await ocr.recognize(file, { lang: lng, mode: "text", onStatus })).text;
+      // contatori fotografati capovolti (rulli dell'acqua): si legge anche la foto girata e si tiene la lettura più sicura
+      const up = await ocr.recognize(file, { lang: lng, mode: "text", onStatus }), down = await ocr.recognize(await ocr.turned(file, 180), { lang: lng, mode: "text" });
+      text += "\n" + (down.conf > up.conf + 5 ? down : up).text;
       // display del contatore elettronico: letto da solo, ritagliato e pulito; le sue righe valgono di più («@D »)
       const disp = await ocr.meterDisplay(file).catch(() => null);
       if (disp && gen === scanGen) {
@@ -749,7 +756,8 @@ function reviewMeter() {
   scanState.after = () => ($("#mtSave").onclick = async () => {
     let id = $("#mtMeter").value; const v = num($("#mtVal").value.replace(/\s/g, "")); if (v == null) return toast(t("e.badAmount"));
     if (id === "_new") { const m = await meterDialog(); if (!m) return; id = m.id; }
-    const d = $("#mtDate").value; store.put("readings", { meter: id, value: v, d, m: monthOf(d) });
+    const d = $("#mtDate").value, split = await askGap(id, v, d); if (split == null) return;
+    store.put("readings", { meter: id, value: v, d, m: monthOf(d), split });
     scanState = null; kapi.confetti(); go("usage"); afterSave({ say: ["reading"] });
   });
   return `<div class="card"><h2>${ic("meter")} ${t("s.k.meter")}</h2>${scanState.url ? `<img class="preview" src="${scanState.url}" alt="${esc(t("s.photoAlt"))}">` : ""}
@@ -769,6 +777,9 @@ function viewUsage() {
       <p class="muted">${last ? t("u.last", { v: fmtNum(last.value, locale(), 3), u: m.unit, d: new Date(last.d).toLocaleDateString(locale()) }) : t("u.noReadings")}</p>
       ${m.bands?.length ? `<p class="hint">${t("u.bandsSum", { list: m.bands.join(" + ") })}</p>` : ""}
       ${u.length ? `<p><b>${t("u.sum12", { v: fmtNum(tot, locale(), 0), u: m.unit })}</b></p>` : ""}
+      ${(() => { // letture già salvate che coprono più mesi senza che si sia scelto: si possono dividere ora
+        const rs = live(s.readings).filter(r => r.meter === m.id).sort((a, b) => (a.d < b.d ? -1 : 1)), g = rs.map((r, i) => i && r.split == null && r.value >= rs[i - 1].value && monthDiff(rs[i - 1].m, r.m) >= 2 ? r : null).filter(Boolean).pop();
+        return g ? `<p class="hint">${esc(t("u.gapOld", { month: monthLabel(g.m, { month: "long", year: "numeric" }) }))} <button class="btn small soft" data-act="gapFix" data-id="${g.id}">${ic("chart")} ${esc(t("u.gapFix"))}</button></p>` : ""; })()}
       ${(() => { const y = meterYoy(s, m.id, cur), has = y.prev.some(v => v != null); if (!u.length) return "";
         const ser = [{ name: m.name, color: col, values: y.now, type: "bar" }]; if (has) ser.unshift({ name: t("st.lastYear"), color: "#c9b8a8", values: y.prev, type: "bar" });
         return timeline(ser, y.months.map(x => monthLabel(x, { month: "short" })), { label: t("u.chart", { name: m.name }), fmt: v => fmtNum(v, locale()) + " " + m.unit })
@@ -805,11 +816,23 @@ async function meterDialog(m) {
   if (r._btn === "del") { store.remove("meters", m.id); return null; }
   return store.put("meters", { ...(m || {}), name: r.name.trim(), kind: r.kind, unit: r.unit || (r.kind === "elec" ? "kWh" : "m³") });
 }
+/** Letture dimenticate: se tra l'ultima lettura e questa ci sono mesi senza letture, chiede se dividere il consumo
+ *  sui mesi (true), tenerlo tutto nel mese della lettura (false) o annullare (null). */
+async function askGap(meterId, value, d) {
+  const m = S().meters.find(x => x.id === meterId), prev = live(S().readings).filter(r => r.meter === meterId && r.d < d).sort((a, b) => (a.d < b.d ? 1 : -1))[0];
+  if (!prev || value < prev.value) return false;
+  const n = monthDiff(prev.m, monthOf(d)); if (n < 2) return false;
+  const use = round2(value - prev.value), unit = m?.unit || "";
+  const r = await dialog(t("u.gapTitle"), `<p>${esc(t("u.gapText", { date: new Date(prev.d).toLocaleDateString(locale()), n, use: fmtNum(use, locale()) + " " + unit }))}</p><p class="hint">${esc(t("u.gapHint", { per: fmtNum(round2(use / n), locale()) + " " + unit }))}</p>`,
+    { ok: null, cancel: t("ui.cancel"), extra: `<div class="src-pick"><button class="btn" value="split">${ic("chart")} ${esc(t("u.gapSplit", { n }))}</button><button class="btn soft" value="one">${esc(t("u.gapOne", { month: monthLabel(monthOf(d), { month: "long" }) }))}</button></div>` });
+  return r?._btn === "split" ? true : r?._btn === "one" ? false : null;
+}
 async function readingDialog(meterId) {
   const m = S().meters.find(x => x.id === meterId);
   const r = await dialog(t("u.addReading") + " · " + (m?.name || ""), `<label class="f">${t("u.reading")} (${esc(m?.unit || "")})<input name="v" class="amt" inputmode="decimal" required></label><label class="f">${t("e.date")}<input type="date" name="d" value="${today()}" required></label>`);
   const v = r && num(r.v); if (v == null) return;
-  store.put("readings", { meter: meterId, value: v, d: r.d, m: monthOf(r.d) }); afterSave({ say: ["reading"] });
+  const split = await askGap(meterId, v, r.d); if (split == null) return;
+  store.put("readings", { meter: meterId, value: v, d: r.d, m: monthOf(r.d), split }); afterSave({ say: ["reading"] });
 }
 async function billDialog(b) {
   const r = await dialog(b ? t("u.editBill") : t("u.addBill"), billFields(b || { m: cur }), { extra: b ? `<button class="btn danger" value="del" formnovalidate>${t("ui.delete")}</button>` : "" });
