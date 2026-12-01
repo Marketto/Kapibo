@@ -203,7 +203,9 @@ async function onAction(e) {
         extra: `<div class="src-pick"><button class="btn" value="cam">${ic("photo")} ${esc(t("s.srcCam"))}</button><button class="btn soft" value="file">${ic("file")} ${esc(t("s.srcFile"))}</button></div>` });
       if (r?._btn !== "cam" && r?._btn !== "file") return;
       const prev = scanState, files = await pickFiles(r._btn === "cam", true); if (!files.length || scanState !== prev) return;
-      scanQueue = files.slice(1); runScan("receipt", files[0], 0, prev);
+      // tutte le foto insieme a Schiaccia; se non si uniscono, il pezzo nuovo si legge e si aggiungono le voci
+      if (await scanUnite([...(prev.files || [prev.file]), ...files].filter(Boolean), prev)) return;
+      scanState = prev; scanQueue = files.slice(1); runScan("receipt", files[0], 0, prev);
     },
     meter: () => meterDialog(S().meters.find(x => x.id === id)),
     reading: () => readingDialog(id),
@@ -414,9 +416,25 @@ function scanStop() { scanQueue = []; const back = scanState?.busy ? scanState.j
 function scanEnd() { clearInterval(scanDog); wakeOff(); pendingClear(); try { if (scanBg?.attivo()) scanBg.finisci(); } catch { /* niente */ } }
 async function startScan(kind, cam) {
   const files = await pickFiles(cam, kind === "receipt"); if (!files.length) return;
+  if (files.length > 1 && await scanUnite(files)) return;
   scanQueue = files.slice(1);
   runScan(kind, files[0], 0);
 }
+/** Scontrino lungo in più foto: prima Schiaccia le unisce in un foglio solo (Unisci, R-SCN-47) e Kapibo legge quello;
+ *  se non si uniscono, si leggono a pezzi e si uniscono le voci (joinReceipts). */
+async function scanUnite(files, prev = null) {
+  const urls = files.map(f => URL.createObjectURL(f));
+  scanState = { kind: "receipt", busy: true, pct: 3, tick: Date.now(), url: urls[0], uniting: true, join: prev }; render(); wakeOn();
+  const ocr = await import("./ocr.js");
+  const joined = await ocr.unisciFoto(files, (i, n) => { if (scanState?.uniting) { scanState.pct = Math.round(3 + 12 * i / n); scanTick(); render(); } }).catch(() => null);
+  if (!scanState?.uniting) return true;                       // annullato
+  if (!joined) { urls.forEach(u => URL.revokeObjectURL(u)); scanState = null; return false; }
+  scanSrcs = { files, urls };
+  runScan("receipt", joined, 0);
+  return true;
+}
+// foto originali di uno scontrino unito da Schiaccia (per le miniature e per aggiungere altri pezzi)
+let scanSrcs = null;
 // come Schiaccia PDF: schermo acceso durante la lettura (Wake Lock) e lavoro salvato sul dispositivo, così se il
 // sistema chiude la pagina Kapibo riprende da sola la stessa foto alla riapertura (entro 15 minuti)
 let wake = null;
@@ -492,9 +510,9 @@ async function runScan(kind, file, tries, join = null) {
     }
     // contatori: due letture (solo cifre e normale), il parser sceglie il numero più completo
     if (kind === "meter" && file.type !== "application/pdf") {
-      // contatori fotografati capovolti (rulli dell'acqua): si legge anche la foto girata e si tiene la lettura più sicura
-      const up = await ocr.recognize(file, { lang: lng, mode: "text", onStatus }), down = await ocr.recognize(await ocr.turned(file, 180), { lang: lng, mode: "text" });
-      text += "\n" + (down.conf > up.conf + 5 ? down : up).text;
+      // contatori fotografati capovolti o di lato (rulli dell'acqua): il verso lo decide Schiaccia
+      const dritta = await ocr.upright(file);
+      text += "\n" + (await ocr.recognize(dritta, { lang: lng, mode: "text", onStatus })).text;
       // display del contatore elettronico: letto da solo, ritagliato e pulito; le sue righe valgono di più («@D »)
       const disp = await ocr.meterDisplay(file).catch(() => null);
       if (disp && gen === scanGen) {
@@ -510,7 +528,8 @@ async function runScan(kind, file, tries, join = null) {
     if (kind === "receipt" && ai.ready()) { try { const o = await ai.structureReceipt(text, cats().map(c => c.id), LANGS[lang()]); if (o.items.length) res = { ...res, ...o, ai: true }; } catch (e) { toast(t(e.code || "ai.fail")); } }
     if (gen !== scanGen) return; scanEnd();
     try { localStorage.setItem("kapibo.ocrOk", lng); } catch { /* niente */ }
-    let parts = scanState.url ? [scanState.url] : [], wasTotal = false, added = 0;
+    let parts = scanSrcs ? scanSrcs.urls : scanState.url ? [scanState.url] : [], wasTotal = false, added = 0;
+    const srcFiles = scanSrcs ? scanSrcs.files : [file]; scanSrcs = null;
     if (join) {
       const pr = join.res; wasTotal = pr.mode === "total";
       const before = { ...pr, items: wasTotal ? pr.lines || [] : pr.items };
@@ -521,7 +540,7 @@ async function runScan(kind, file, tries, join = null) {
       if (!res.store && pr.store) res.store = pr.store;
       res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
     }
-    scanState = { ...scanState, busy: false, text, res, parts, join: null, url: parts[0] || scanState.url };
+    scanState = { ...scanState, busy: false, text, res, parts, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
     if (join) toast(t("s.partJoined", { n: added }));
