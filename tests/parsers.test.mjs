@@ -268,3 +268,11 @@ test("contatori: rulli con le linee lette come 1, zeri davanti, cifra di rumore"
   assert.equal(parseMeter("7 012121211 \\ i").value, 2221);
   assert.equal(parseMeter("ELS3034015709107\n'004596 - 35\nTariffa. F3").value, 4596);
 });
+
+test("buoni pasto: righe ripetute non si sommano; zero barrato corretto con totale − pagato in altro modo", () => {
+  const r = parseReceipt(["SUPERMERCATO PROVA", "VIA 1", "CITTA", "DESCRIZIONE", "PANE COMUNE 4% 20,00", "PASTA 4% 23,05",
+    "TOTALE COMPLESSIVO 43,05", "Pagamento elettronico 8,05", "Pagamento non riscosso 35,09", "Importo pagato 8, 85",
+    "5 x Ticket non riscosso 35,00", "Buoni Pasto: 35,88", "Bancomat: 8,85"].join("\n"));
+  assert.equal(r.total, 43.05);
+  assert.equal(r.vouchers, 35);
+});

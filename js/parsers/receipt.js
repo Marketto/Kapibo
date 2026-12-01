@@ -56,10 +56,18 @@ export function fixShift(L) {
   });
 }
 
+/** Buoni = totale − pagato in altro modo, se la differenza ha gli stessi euro del valore letto (zero barrato). */
+function fixVouchers(v, total, other) {
+  if (!(v > 0) || total == null || !other?.length) return v;
+  const c = other.map(x => round2(total - x)).filter(x => x > 0 && x <= total && Math.floor(x) === Math.floor(v));
+  return c.length && !c.includes(v) ? c[0] : v;
+}
+
 /** @returns {{items:{name,amount,qty}[], total:number|null, date:string|null, store:string|null, vouchers:number, sum:number}} */
 export function parseReceipt(text) {
   // zero barrato (Ø) letto come «@», «Q», «o», «a» davanti alla virgola dei centesimi («-@,02», «a, 36», «-Q,06»)
   const L = fixShift(lines(text).map(l => l.replace(/(^|[\s-])[@QoOa](?=[.,]\s?\d{2}(?!\d))/g, "$10").replace(/(\d[.,])\s(\d{2})(?!\d)(?=\W*$)/, "$1$2"))), items = [];
+  const other = [];
   let total = null, vouchers = 0, date = null, store = findChain(text), stop = false, pendingQty = null, lastName = null;
   const push = (name, amount, qty) => {
     if (amount <= 0 || amount > 5000) return;
@@ -79,7 +87,10 @@ export function parseReceipt(text) {
     if (!date) date = findDate(l);
     if (!store && i < 4 && /[a-z]{3}/i.test(l) && !/\d{3,}/.test(l)) store = l.slice(0, 40);
     const am = findAmounts(l);
-    if (hasAny(l, VOUCHER) && am.length) { vouchers = round2(vouchers + Math.abs(am[am.length - 1])); continue; }
+    // buoni pasto: più righe possono ripetere lo stesso importo («Ticket non riscosso», «Buoni Pasto:»), vale il più alto
+    if (hasAny(l, VOUCHER) && am.length) { vouchers = Math.max(vouchers, round2(Math.abs(am[am.length - 1]))); continue; }
+    // pagato in altro modo (Bancomat, carta, contanti): serve a controllare i buoni
+    if (/bancomat|pagamento elettronico|carta di credito|carta di debito|\bpos\b|contanti|importo pagato|\bcarta\b/i.test(l) && am.length) other.push(round2(Math.abs(am[am.length - 1])));
     if (hasAny(l, TOTAL) && !hasAny(l, ["subtotale", "subtotal"])) {
       // OCR: lo zero finale del totale letto come "%", "o", "°" ("30,9%")
       const tam = am.length ? am : findAmounts(l.replace(/(\d[.,]\d)[%°oO](?!\w)/g, "$10"));
@@ -128,7 +139,10 @@ export function parseReceipt(text) {
   }
   items.forEach(it => delete it.qtyDone);
   const sum = round2(items.reduce((a, b) => a + b.amount, 0));
-  return { items, total, date, store, vouchers, sum };
+  // buoni = totale − pagato in altro modo; se la differenza ha gli stessi euro del valore letto, vale lei
+  // (zero barrato: «35,00» letto «35,88»)
+  vouchers = fixVouchers(vouchers, total, other);
+  return { items, total, date, store, vouchers, sum, other };
 }
 
 // "|", "»", "_", "~", "=" e altri segni lasciati dall'OCR o dalla stampa
@@ -147,7 +161,7 @@ export function mergeReceipts(list) {
   list = list.filter(r => r && r.items);
   if (!list.length) return null;
   const ok = r => r.total != null && Math.abs(r.total - r.sum) < 0.02;
-  const good = list.find(ok); if (good) return good;
+  const good = list.find(ok); if (good) { const v = good.vouchers || list.find(r => r.vouchers > 0)?.vouchers || 0; return { ...good, vouchers: fixVouchers(v, good.total, list.flatMap(r => r.other || [])) }; }
   const key = n => norm(n).split(" ").filter(w => w.length > 2 && !/\d/.test(w)).slice(0, 3);
   const sim = (a, b) => { const A = key(a), B = key(b); if (!A.length || !B.length) return 0; const hit = A.filter(w => B.some(v => v === w || (w.length > 4 && v.length > 4 && (v.startsWith(w.slice(0, 4)) || w.startsWith(v.slice(0, 4)))))).length; return hit / Math.max(A.length, B.length); };
   // allineamento (come diff) di ogni lettura sulla lista unita
@@ -208,7 +222,11 @@ export function mergeReceipts(list) {
   const r0 = list.find(r => r.total === total) || base;
   // negozio: quello riconosciuto come catena nel maggior numero di letture
   const chains = list.map(r => r.store).filter(x => x && CHAINS.some(c => c[1] === x)), store = chains.length ? mode2(chains) : r0.store;
-  return { ...r0, store, items, total, sum: round2(items.reduce((a, b) => a + b.amount, 0)), merged: list.length };
+  // buoni pasto: il valore letto più spesso (a parità, quello della lettura scelta)
+  const vc = {}; for (const r of list) if (r.vouchers > 0) vc[r.vouchers] = (vc[r.vouchers] || 0) + 1;
+  const vv = Object.entries(vc).sort((a, b) => b[1] - a[1] || (+a[0] === r0.vouchers ? -1 : 1))[0];
+  const others = list.flatMap(r => r.other || []);
+  return { ...r0, store, items, total, vouchers: fixVouchers(vv ? +vv[0] : r0.vouchers || 0, total, others), other: others, sum: round2(items.reduce((a, b) => a + b.amount, 0)), merged: list.length };
 }
 const mode2 = a => { const c = {}; a.forEach(x => (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
 const mode = a => { const c = {}; a.forEach(x => (c[x] = (c[x] || 0) + 1)); return +Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
@@ -303,5 +321,5 @@ export function joinReceipts(a, b) {
     if (alts.length) x.amount = alts.sort((p, q) => p.g - q.g || p.v - q.v)[0].v;
   }
   return { ...a, items, total: tot, date: a.date || b.date, store: a.store || b.store,
-    vouchers: b.vouchers || a.vouchers || 0, sum: round2(items.reduce((s, x) => s + x.amount, 0)), overlap: k };
+    vouchers: fixVouchers(b.vouchers || a.vouchers || 0, tot, [...(a.other || []), ...(b.other || [])]), other: [...(a.other || []), ...(b.other || [])], sum: round2(items.reduce((s, x) => s + x.amount, 0)), overlap: k };
 }
