@@ -486,10 +486,20 @@ async function runScan(kind, file, tries, join = null) {
       if (a.total == null || Math.abs(a.total - a.sum) >= 0.02) merged = mergeReceipts([a, parseReceipt((await ocr.recognize(file, { lang: lng, onStatus, scale: 1.6 })).text)]);
     }
     // contatori: due letture (solo cifre e normale), il parser sceglie il numero più completo
-    if (kind === "meter" && file.type !== "application/pdf") text += "\n" + (await ocr.recognize(file, { lang: lng, mode: "text", onStatus })).text;
+    if (kind === "meter" && file.type !== "application/pdf") {
+      text += "\n" + (await ocr.recognize(file, { lang: lng, mode: "text", onStatus })).text;
+      // display del contatore elettronico: letto da solo, ritagliato e pulito; le sue righe valgono di più («@D »)
+      const disp = await ocr.meterDisplay(file).catch(() => null);
+      if (disp && gen === scanGen) {
+        const dd = (await ocr.recognize(disp, { lang: lng, mode: "digits" })).text, dt = (await ocr.recognize(disp, { lang: lng, mode: "text", psm: "7" })).text;
+        text = [dd, dt].map(x => "@D " + x.replace(/\n/g, " ")).join("\n") + "\n" + text;
+      }
+    }
     const P = await import(`./parsers/${kind}.js`);
     const fn = { receipt: "parseReceipt", payslip: "parsePayslip", statement: "parseStatement", bill: "parseBill", meter: "parseMeter" }[kind];
-    let res = merged || P[fn](text);
+    // contatore: l'ultima lettura del primo contatore aiuta a scegliere tra i numeri trovati
+    const lastRd = kind === "meter" ? live(S().readings).filter(r => r.meter === live(S().meters)[0]?.id).sort((a, b) => (a.d < b.d ? 1 : -1))[0]?.value : undefined;
+    let res = merged || P[fn](text, kind === "meter" ? { last: lastRd } : undefined);
     if (kind === "receipt" && ai.ready()) { try { const o = await ai.structureReceipt(text, cats().map(c => c.id), LANGS[lang()]); if (o.items.length) res = { ...res, ...o, ai: true }; } catch (e) { toast(t(e.code || "ai.fail")); } }
     if (gen !== scanGen) return; scanEnd();
     try { localStorage.setItem("kapibo.ocrOk", lng); } catch { /* niente */ }

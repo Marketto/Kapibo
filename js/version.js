@@ -1,5 +1,5 @@
 // Versione dell'app (semver). Il service worker la usa per il nome della cache.
-export const APP_VERSION = "1.9.1";
+export const APP_VERSION = "1.9.2";
 export const CHANGELOG = [
   { v: "1.9.0", key: "news.190" },
   { v: "1.8.0", key: "news.180" },

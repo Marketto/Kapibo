@@ -193,3 +193,60 @@ export async function pdfText(file, { lang = "eng", onStatus, maxPages = 12 } = 
   }
   return out.join("\n");
 }
+
+// ---------- display del contatore (proprio di Kapibo) ----------
+/** Trova il display di un contatore elettronico (LCD retroilluminato verde, giallo o azzurro chiaro) e lo restituisce
+ *  ritagliato, ingrandito e in bianco e nero (cifre nere su bianco), pronto per la lettura delle cifre. null se non c'è. */
+export async function meterDisplay(file) {
+  const src = file instanceof HTMLCanvasElement ? file : await toCanvas(file, 1600);
+  const W = src.width, H = src.height, k = Math.min(1, 400 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  const sm = document.createElement("canvas"); sm.width = w; sm.height = h; const g = sm.getContext("2d", { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data, lcd = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+    // retroilluminazione: luminosa e colorata, con il verde che domina il blu
+    lcd[i] = mx > 110 && mx - mn > 45 && gg >= b + 25 && gg > 100 ? 1 : 0;
+  }
+  // regione più grande (4-vicini) di pixel del display
+  const lab = new Int32Array(w * h).fill(-1), st = []; let best = null;
+  for (let s = 0; s < w * h; s++) {
+    if (!lcd[s] || lab[s] >= 0) continue;
+    let n = 0, a0 = w, b0 = h, a1 = 0, b1 = 0; st.push(s); lab[s] = s;
+    while (st.length) {
+      const q = st.pop(), x = q % w, y = (q / w) | 0; n++; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y;
+      for (const t of [q - 1, q + 1, q - w, q + w]) if (t >= 0 && t < w * h && Math.abs((t % w) - x) <= 1 && lcd[t] && lab[t] < 0) { lab[t] = s; st.push(t); }
+    }
+    if (!best || n > best.n) best = { n, x0: a0, y0: b0, x1: a1, y1: b1 };
+  }
+  if (!best) return null;
+  let { x0, y0, x1, y1 } = best; const bw0 = x1 - x0 + 1, bh0 = y1 - y0 + 1;
+  // un display è largo e basso, e abbastanza pieno
+  if (best.n < 150 || bw0 < bh0 * 1.6 || best.n < bw0 * bh0 * 0.3) return null;
+  // verso i bordi la retroilluminazione è più scura: si allarga finché le colonne/righe sono ancora «verdi» in modo largo
+  const soft = i => { const r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2]; return gg > 55 && gg >= b + 12 && gg >= r - 25; };
+  const colOk = x => { let n = 0; for (let y = y0; y <= y1; y++) n += soft(y * w + x); return n > (y1 - y0 + 1) * 0.45; };
+  const rowOk = y => { let n = 0; for (let x = x0; x <= x1; x++) n += soft(y * w + x); return n > (x1 - x0 + 1) * 0.45; };
+  while (x0 > 0 && colOk(x0 - 1)) x0--; while (x1 < w - 1 && colOk(x1 + 1)) x1++;
+  while (y0 > 0 && rowOk(y0 - 1)) y0--; while (y1 < h - 1 && rowOk(y1 + 1)) y1++;
+  const sx = x0 / k, sy = y0 / k, sw = (x1 - x0 + 1) / k, sh = (y1 - y0 + 1) / k, sc = Math.min(4, 1400 / sw);
+  const out = document.createElement("canvas"); out.width = Math.round(sw * sc); out.height = Math.round(sh * sc);
+  const o = out.getContext("2d", { willReadFrequently: true }); o.imageSmoothingQuality = "high"; o.drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
+  // grigio (rosso e verde: le cifre scure risaltano sul verde) e soglia locale (la luce cala verso i bordi)
+  const OW = out.width, OH = out.height, im = o.getImageData(0, 0, OW, OH), d = im.data, gv = new Float64Array(OW * OH), I = new Float64Array((OW + 1) * (OH + 1));
+  for (let i = 0; i < OW * OH; i++) gv[i] = d[i * 4] * 0.6 + d[i * 4 + 1] * 0.4;
+  for (let y = 0; y < OH; y++) { let rs = 0; for (let x = 0; x < OW; x++) { rs += gv[y * OW + x]; I[(y + 1) * (OW + 1) + x + 1] = I[y * (OW + 1) + x + 1] + rs; } }
+  const R = Math.max(8, Math.round(OH / 3)), dark = new Uint8Array(OW * OH);
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+    const xa = Math.max(0, x - R), xb = Math.min(OW, x + R), ya = Math.max(0, y - R), yb = Math.min(OH, y + R);
+    const m = (I[yb * (OW + 1) + xb] - I[ya * (OW + 1) + xb] - I[yb * (OW + 1) + xa] + I[ya * (OW + 1) + xa]) / ((xb - xa) * (yb - ya));
+    dark[y * OW + x] = gv[y * OW + x] < m * 0.8 ? 1 : 0;
+  }
+  // i segmenti delle cifre (7 segmenti) si uniscono ingrossando il nero
+  const rr = Math.max(1, Math.round(OH / 70));
+  for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+    let v = 0; for (let dy = -rr; dy <= rr && !v; dy++) for (let dx = -rr; dx <= rr && !v; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < OW && yy < OH && dark[yy * OW + xx]) v = 1; }
+    const i = (y * OW + x) * 4; d[i] = d[i + 1] = d[i + 2] = v ? 0 : 255; d[i + 3] = 255;
+  }
+  o.putImageData(im, 0, 0);
+  return out;
+}

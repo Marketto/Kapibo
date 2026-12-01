@@ -250,3 +250,15 @@ test("formato Lidl: codice articolo, IVA, «Cad … Pz.», coupon sotto la voce,
   assert.equal(r.total, 36.65); assert.equal(r.sum, 36.65);
   assert.equal(r.items[1].qty, 2);
 });
+
+test("contatore: il display vince sui numeri di serie dell'etichetta", async () => {
+  const { parseMeter } = await import("../js/parsers/meter.js");
+  const txt = ["@D pr, At = 006988", "24R4E5KAA02114001", "N. 02 114 001", "COD. 24R 4E5 KAA", "Ra=1000 imp/kWh CL.B", "2024"].join("\n");
+  const r = parseMeter(txt);
+  assert.equal(r.value, 6988);
+  assert.ok(!r.options.includes(2114001));
+  // senza display: il numero dopo «=» o vicino a kWh, mai la matricola
+  assert.equal(parseMeter("Matricola 12345678\nTOT A+ = 012345 kWh").value, 12345);
+  // con l'ultima lettura: il valore più vicino sopra di lei
+  assert.equal(parseMeter("@D 006988\n006983", { last: 6950 }).value, 6983);
+});
