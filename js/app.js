@@ -181,7 +181,7 @@ async function onAction(e) {
   const acts = {
     add: () => entryDialog({ cat: b.dataset.cat }),
     edit: () => entryDialog(S().entries.find(x => x.id === id)),
-    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog() : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), album: () => go("more", "#stickers"),
+    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog(cur) : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), album: () => go("more", "#stickers"),
     cat: () => catDetail(id),
     scanAgain: () => { if (scanState?.file) runScan(scanState.kind, scanState.file, 0); },
     kind: async () => {
@@ -372,27 +372,61 @@ async function incomeDialog(e = {}) {
   const sv = monthSummary(S(), m).savings;
   afterSave({ say: sv == null ? ["meta"] : sv > 0 ? ["saveUp", { amt: money(sv) }, 1] : sv < 0 ? ["saveDown"] : ["meta"] });
 }
-/** Saldi di fine mese dei conti (bancari, deposito, contanti): conti in settings.accounts [{id,name,kind}], saldi in
- *  months[m].bal {id: saldo}; la somma è il saldo finale del mese (months[m].end), che vale come iniziale del mese dopo. */
-async function balanceDialog(m = cur) {
-  const accs = S().settings.accounts?.length ? S().settings.accounts : [{ id: "acc1", name: t("bal.bank"), kind: "bank" }, { id: "acc2", name: t("bal.cash"), kind: "cash" }];
-  const pm = prevMonth(m), now = S().months[m]?.bal || {}, before = S().months[pm]?.bal || {};
-  const row = (a, i) => `<div class="grid2 bal-row"><label class="f">${ic(a.kind === "cash" ? "coin" : "bank")} <span class="sr">${t("bal.name")}</span><input name="n_${i}" value="${esc(a.name)}" maxlength="40" aria-label="${esc(t("bal.name"))}"></label>
-    <label class="f"><span class="sr">${t("bal.amount")}</span><input name="v_${i}" inputmode="decimal" autocomplete="off" value="${now[a.id] != null ? fmtNum(now[a.id], locale()) : ""}" placeholder="${before[a.id] != null ? fmtNum(before[a.id], locale()) : "0,00"}" aria-label="${esc(t("bal.amount") + " " + a.name)}">
-    ${before[a.id] != null ? `<small class="muted">${esc(t("bal.prev", { amt: money(before[a.id]) }))}</small>` : ""}</label></div>`;
-  const r = await dialog(t("bal.title", { m: monthLabel(m, { month: "long", year: "numeric" }) }), `<p class="hint">${esc(t("bal.hint"))}</p>
-    ${accs.map(row).join("")}
-    <p class="muted">${t("bal.new")}</p>${row({ id: "_new", name: "", kind: "bank" }, accs.length)}`);
+/** Saldi di fine mese dei conti: conti bancari scelti dall'utente in settings.accounts [{id,name,kind:"bank"}], più i
+ *  contanti, riga fissa e sempre ultima (id "cash"). Saldi in months[m].bal {id: saldo}; la somma è il saldo finale
+ *  (months[m].end), che vale come iniziale del mese dopo. Il mese si sceglie nel dialogo (di serie quello corrente). */
+const CASH = "cash";
+function bankAccounts() {
+  const a = S().settings.accounts;
+  if (!a) return [{ id: "acc1", name: t("bal.bank"), kind: "bank" }];
+  return a.filter(x => x.kind !== "cash" && !x.del);
+}
+// saldo dei contanti: quello nuovo («cash») o quello della prima versione (conto di tipo «cash»)
+const cashOf = bal => bal?.[CASH] ?? (S().settings.accounts || []).filter(x => x.kind === "cash").map(x => bal?.[x.id]).find(v => v != null);
+async function balanceDialog(m0 = monthOf(today())) {
+  const accs = bankAccounts();
+  const row = (a, i) => `<div class="bal-row" data-row="${i}"><input type="hidden" name="id_${i}" value="${esc(a.id || "")}">
+    <label class="f bal-name">${ic("bank")} <input name="n_${i}" value="${esc(a.name || "")}" maxlength="40" placeholder="${esc(t("bal.name"))}" aria-label="${esc(t("bal.name"))}"></label>
+    <label class="f bal-amt"><input name="v_${i}" data-acc="${esc(a.id || "")}" inputmode="decimal" autocomplete="off" aria-label="${esc(t("bal.amount"))}"><small class="muted" data-prev></small></label>
+    <button type="button" class="icon-btn" data-del-row aria-label="${esc(t("bal.remove"))}">${ic("close")}</button></div>`;
+  const cashRow = `<div class="bal-row bal-cash"><span class="f bal-name">${ic("coin")} <b>${esc(t("bal.cash"))}</b></span>
+    <label class="f bal-amt"><input name="v_cash" data-acc="${CASH}" inputmode="decimal" autocomplete="off" aria-label="${esc(t("bal.amount") + " " + t("bal.cash"))}"><small class="muted" data-prev></small></label></div>`;
+  const r = await dialog(t("bal.title2"), `<label class="f">${t("bal.month")}<input type="month" name="m" value="${m0}" required></label>
+    <p class="hint">${esc(t("bal.hint"))}</p>
+    <div id="balRows">${accs.map(row).join("")}</div>
+    <button type="button" class="btn soft small" id="balAdd">${ic("plus")} ${t("bal.add")}</button>
+    ${cashRow}`, {
+    onOpen: f => {
+      let n = accs.length;
+      // valori del mese scelto e, accanto, quelli del mese prima
+      const fill = () => {
+        const m = f.querySelector("[name=m]").value || m0, now = S().months[m]?.bal || {}, before = S().months[prevMonth(m)]?.bal || {};
+        f.querySelectorAll("[data-acc]").forEach(inp => {
+          const id = inp.dataset.acc; if (!id) return;
+          const v = id === CASH ? cashOf(now) : now[id], pv = id === CASH ? cashOf(before) : before[id];
+          inp.value = v != null ? fmtNum(v, locale()) : ""; inp.placeholder = pv != null ? fmtNum(pv, locale()) : "0,00";
+          const sm = inp.parentElement.querySelector("[data-prev]"); if (sm) sm.textContent = pv != null ? t("bal.prev", { amt: money(pv) }) : "";
+        });
+      };
+      fill(); f.querySelector("[name=m]").addEventListener("change", fill);
+      f.querySelector("#balAdd").addEventListener("click", () => { f.querySelector("#balRows").insertAdjacentHTML("beforeend", row({}, n++)); apply(f); f.querySelector(`[name=n_${n - 1}]`)?.focus(); });
+      f.addEventListener("click", e => { const x = e.target.closest("[data-del-row]"); if (!x) return; const rw = x.closest(".bal-row"); rw.hidden = true; rw.querySelector("[name^=n_]").value = ""; rw.querySelector("[name^=v_]").value = ""; rw.dataset.gone = "1"; });
+    }
+  });
   if (!r) return;
-  const list = [], bal = {};
-  for (let i = 0; i <= accs.length; i++) {
-    const name = String(r["n_" + i] || "").trim(), raw = String(r["v_" + i] || "").trim(), v = raw ? num(raw) : null;
-    if (i < accs.length) { const a = { ...accs[i], name: name || accs[i].name }; list.push(a); if (v != null) bal[a.id] = round2(v); }
-    else if (name) { const a = { id: uid(), name, kind: /contant|cash|portafog|wallet/i.test(name) ? "cash" : "bank" }; list.push(a); if (v != null) bal[a.id] = round2(v); }
+  const m = r.m || m0, list = [], bal = {}, gone = [];
+  for (const k of Object.keys(r).filter(k => k.startsWith("n_"))) {
+    const i = k.slice(2), id = r["id_" + i], name = String(r[k] || "").trim(), raw = String(r["v_" + i] || "").trim(), v = raw ? num(raw) : null;
+    if (!name) { if (id) gone.push(id); continue; }
+    const a = { id: id || uid(), name, kind: "bank" }; list.push(a); if (v != null) bal[a.id] = round2(v);
   }
+  const cv = String(r.v_cash || "").trim() ? num(r.v_cash) : null; if (cv != null) bal[CASH] = round2(cv);
+  // conti tolti: restano nei mesi passati, non si propongono più
+  const old = (S().settings.accounts || []).filter(x => x.kind !== "cash" && gone.includes(x.id)).map(x => ({ ...x, del: 1 }));
+  store.setSettings({ accounts: [...list, ...old] });
   const ids = Object.keys(bal);
-  store.setSettings({ accounts: list });
   store.setMonth(m, ids.length ? { bal, end: round2(ids.reduce((a, k) => a + bal[k], 0)) } : { bal: null, end: null });
+  if (m !== cur) { cur = m; render(); }
   afterSave({ say: ["meta"] });
 }
 const lastDay = m => { const [y, mo] = m.split("-").map(Number); return m + "-" + String(new Date(y, mo, 0).getDate()).padStart(2, "0"); };

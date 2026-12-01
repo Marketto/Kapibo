@@ -392,3 +392,10 @@ table.t th, table.t th.n { white-space: normal; vertical-align: bottom; }
 .ritem .qcats { flex-wrap: wrap; overflow: visible; }
 .ritem .qcats .chip.ico { min-width: 44px; padding-inline: 0; justify-content: center; }
 .ritem .qcats .chip.ico i, .ritem .qcats .chip.ico .ki { font-size: 1.2rem; }
+/* saldi dei conti: nome, saldo, togli */
+.bal-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; align-items: start; margin-top: 8px; }
+.bal-row[hidden] { display: none; }
+.bal-row.bal-cash { grid-template-columns: 1fr 1fr 44px; border-top: 1px dashed var(--c-line, #0003); padding-top: 10px; margin-top: 12px; }
+.bal-row .bal-name { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.bal-row .bal-name input { flex: 1; min-width: 0; }
+.bal-row .bal-amt small { display: block; margin-top: 2px; }
