@@ -119,6 +119,7 @@
 "s.pickMany":"Pikk tšekk? Galeriist saad valida mitu fotot korraga, tehtud ülalt alla ja mõne ühise reaga.",
 "s.morePart":"Lisa veel üks osa",
 "s.moreHint":"Pikk tšekk? Pildista see osade kaupa ülalt alla, jättes piltide vahele 2–3 ühist rida (galeriist saad valida ka mitu korraga): Kapi liidab read ja eemaldab korduvad.",
+"s.sheet":"Tšekk ühendatud {n} fotost (Schiaccia PDF): kerige kontrollimiseks",
 "s.parts":"{n} fotot ühendatud",
 "s.partFail":"Seda osa ei õnnestunud lugeda: tšekk jäi samaks.",
 "s.partJoined":"Osa lisatud: {n} uut rida",

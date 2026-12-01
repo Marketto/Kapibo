@@ -119,6 +119,7 @@
 "s.pickMany":"Irċevuta twila? Mill-gallerija tista' tagħżel diversi ritratti f'daqqa, meħudin minn fuq għal isfel b'xi linji komuni.",
 "s.morePart":"Żid parti oħra",
 "s.moreHint":"Irċevuta twila? Ieħu ritratti tagħha f'partijiet, minn fuq għal isfel, u ħalli 2–3 linji komuni bejn ritratt u ieħor (tista' wkoll tagħżel diversi f'daqqa mill-gallerija): Kapi jgħaqqad l-oġġetti u jneħħi r-ripetuti.",
+"s.sheet":"Irċevuta magħquda minn {n} ritratti (Schiaccia PDF): scrollja biex tiċċekkjaha",
 "s.parts":"{n} ritratti magħquda",
 "s.partFail":"Ma stajtx naqra din il-parti: l-irċevuta baqgħet kif kienet.",
 "s.partJoined":"Parti miżjuda: {n} oġġetti ġodda",

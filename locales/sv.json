@@ -119,6 +119,7 @@
 "s.pickMany":"Långt kvitto? Från galleriet kan du välja flera bilder samtidigt, tagna uppifrån och ner med några gemensamma rader.",
 "s.morePart":"Lägg till en del till",
 "s.moreHint":"Långt kvitto? Fotografera det i delar, uppifrån och ner, och låt 2–3 rader återkomma mellan bilderna (du kan också välja flera samtidigt från galleriet): Kapi sätter ihop raderna och tar bort de upprepade.",
+"s.sheet":"Kvitto hopfogat från {n} foton (Schiaccia PDF): scrolla för att kolla",
 "s.parts":"{n} bilder hopfogade",
 "s.partFail":"Jag kunde inte läsa den här delen: kvittot är oförändrat.",
 "s.partJoined":"Del tillagd: {n} nya rader",

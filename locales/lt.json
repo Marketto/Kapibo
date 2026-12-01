@@ -119,6 +119,7 @@
 "s.pickMany":"Ilgas čekis? Iš galerijos gali pasirinkti kelias nuotraukas iš karto, darytas iš viršaus į apačią su keliomis bendromis eilutėmis.",
 "s.morePart":"Pridėti dar vieną dalį",
 "s.moreHint":"Ilgas čekis? Fotografuok dalimis iš viršaus į apačią, tarp nuotraukų palikdamas 2–3 bendras eilutes (galerijoje gali pasirinkti ir kelias iš karto): Kapi sujungia prekes ir pašalina pasikartojančias.",
+"s.sheet":"Kvitas sujungtas iš {n} nuotraukų (Schiaccia PDF): slinkite ir patikrinkite",
 "s.parts":"Sujungta nuotraukų: {n}",
 "s.partFail":"Šios dalies nepavyko perskaityti: čekis liko nepakitęs.",
 "s.partJoined":"Dalis pridėta: naujų prekių – {n}",

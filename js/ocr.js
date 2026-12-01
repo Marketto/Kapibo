@@ -219,5 +219,6 @@ export async function unisciFoto(files, onStep) {
   const S = await scansione(); if (!S?.unisciFoto) return null;
   const r = await S.unisciFoto(files, { onStep }); if (!r) return null;
   const b = await new Promise(res => r.canvas.toBlob(res, "image/jpeg", 0.92)); r.canvas.width = r.canvas.height = 0;
-  return b ? new File([b], "scontrino-unito.jpg", { type: "image/jpeg", lastModified: Date.now() }) : null;
+  if (!b) return null;
+  const f = new File([b], "scontrino-unito.jpg", { type: "image/jpeg", lastModified: Date.now() }); f.sheet = true; return f;
 }

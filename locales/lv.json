@@ -119,6 +119,7 @@
 "s.pickMany":"Garš čeks? No galerijas vari izvēlēties vairākus foto uzreiz, uzņemtus no augšas uz leju ar dažām kopīgām rindām.",
 "s.morePart":"Pievienot vēl vienu daļu",
 "s.moreHint":"Garš čeks? Nofotografē pa daļām no augšas uz leju, atstājot 2–3 kopīgas rindas starp foto (galerijā vari izvēlēties arī vairākus uzreiz): Kapi savieno pozīcijas un noņem atkārtotās.",
+"s.sheet":"Čeks savienots no {n} fotogrāfijām (Schiaccia PDF): ritiniet, lai pārbaudītu",
 "s.parts":"Savienoti foto: {n}",
 "s.partFail":"Šo daļu neizdevās nolasīt: čeks palika nemainīts.",
 "s.partJoined":"Daļa pievienota: jaunas pozīcijas – {n}",

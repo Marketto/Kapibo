@@ -119,6 +119,7 @@
 "s.pickMany":"Faturë e gjatë? Nga galeria mund të zgjedhësh disa foto njëherësh, bërë nga lart poshtë me disa rreshta të përbashkët.",
 "s.morePart":"Shto një pjesë tjetër",
 "s.moreHint":"Faturë e gjatë? Fotografoje pjesë-pjesë, nga lart poshtë, duke lënë 2–3 rreshta të përbashkët mes fotove (mund të zgjedhësh edhe disa njëherësh nga galeria): Kapi bashkon artikujt dhe heq të përsëriturit.",
+"s.sheet":"Fatura u bashkua nga {n} foto (Schiaccia PDF): rrëshqit për ta kontrolluar",
 "s.parts":"{n} foto të bashkuara",
 "s.partFail":"S'munda ta lexoj këtë pjesë: kuponi mbeti siç ishte.",
 "s.partJoined":"Pjesa u shtua: {n} artikuj të rinj",

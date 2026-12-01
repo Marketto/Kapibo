@@ -119,6 +119,7 @@
 "s.pickMany":"Hosszú blokk? A galériából egyszerre több fotót is kiválaszthatsz, fentről lefelé fényképezve, néhány közös sorral.",
 "s.morePart":"Újabb rész hozzáadása",
 "s.moreHint":"Hosszú blokk? Fényképezd részletekben fentről lefelé, és hagyj 2–3 közös sort a fotók között (a galériából egyszerre többet is választhatsz): Kapi összefűzi a tételeket, és kiveszi az ismétlődőket.",
+"s.sheet":"A blokk {n} fotóból összeillesztve (Schiaccia PDF): görgess az ellenőrzéshez",
 "s.parts":"{n} fotó összefűzve",
 "s.partFail":"Ezt a részt nem tudtam elolvasni: a blokk változatlan maradt.",
 "s.partJoined":"Rész hozzáadva: {n} új tétel",

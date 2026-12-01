@@ -119,6 +119,7 @@
 "s.pickMany":"Langur kvittun? Úr myndasafninu geturðu valið margar myndir í einu, teknar að ofan og niður með nokkrum sameiginlegum línum.",
 "s.morePart":"Bæta við öðrum hluta",
 "s.moreHint":"Langur kvittun? Taktu myndir af henni í hlutum, að ofan og niður, og hafðu 2–3 sameiginlegar línur á milli mynda (þú getur líka valið margar í einu úr myndasafninu): Kapi sameinar vörurnar og fjarlægir endurteknar.",
+"s.sheet":"Kvittun sameinuð úr {n} myndum (Schiaccia PDF): flettu til að athuga hana",
 "s.parts":"{n} myndir sameinaðar",
 "s.partFail":"Ég gat ekki lesið þennan hluta: kvittunin er óbreytt.",
 "s.partJoined":"Hluta bætt við: {n} nýjar færslur",

@@ -119,6 +119,7 @@
 "s.pickMany":"Tiquet llarg? Des de la galeria pots triar diverses fotos alhora, fetes de dalt a baix amb algunes línies en comú.",
 "s.morePart":"Afegeix un altre tros",
 "s.moreHint":"Tiquet llarg? Fotografia'l per parts, de dalt a baix, deixant 2–3 línies en comú entre fotos (també en pots triar diverses alhora des de la galeria): Kapi uneix els articles i treu els repetits.",
+"s.sheet":"Tiquet unit de {n} fotos (Schiaccia PDF): desplaça per comprovar-lo",
 "s.parts":"{n} fotos unides",
 "s.partFail":"No he pogut llegir aquest tros: el tiquet queda com estava.",
 "s.partJoined":"Tros afegit: {n} articles nous",

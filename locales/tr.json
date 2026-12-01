@@ -119,6 +119,7 @@
 "s.pickMany":"Uzun fiş mi? Galeriden birden fazla fotoğrafı aynı anda seçebilirsin; yukarıdan aşağıya, birkaç ortak satırla çekilmiş olsunlar.",
 "s.morePart":"Bir parça daha ekle",
 "s.moreHint":"Uzun fiş mi? Parça parça, yukarıdan aşağıya çek ve fotoğraflar arasında 2–3 ortak satır bırak (galeriden birden fazlasını aynı anda da seçebilirsin): Kapi kalemleri birleştirir, tekrar edenleri çıkarır.",
+"s.sheet":"Fiş {n} fotoğraftan birleştirildi (Schiaccia PDF): kontrol için kaydır",
 "s.parts":"{n} fotoğraf birleştirildi",
 "s.partFail":"Bu parçayı okuyamadım: fiş olduğu gibi kaldı.",
 "s.partJoined":"Parça eklendi: {n} yeni kalem",

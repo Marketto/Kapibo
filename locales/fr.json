@@ -119,6 +119,7 @@
 "s.pickMany":"Ticket long ? Depuis la galerie, tu peux choisir plusieurs photos d'un coup, prises de haut en bas avec quelques lignes en commun.",
 "s.morePart":"Ajouter un autre morceau",
 "s.moreHint":"Ticket long ? Photographie-le par morceaux, de haut en bas, en laissant 2–3 lignes en commun entre les photos (tu peux aussi en choisir plusieurs d'un coup depuis la galerie) : Kapi assemble les articles et retire les doublons.",
+"s.sheet":"Ticket assemblé à partir de {n} photos (Schiaccia PDF) : fais défiler pour le vérifier",
 "s.parts":"{n} photos assemblées",
 "s.partFail":"Je n'ai pas pu lire ce morceau : le ticket est inchangé.",
 "s.partJoined":"Morceau ajouté : {n} nouveaux articles",

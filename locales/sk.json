@@ -119,6 +119,7 @@
 "s.pickMany":"Dlhý bloček? Z galérie môžeš vybrať viac fotiek naraz, nafotených zhora nadol s niekoľkými spoločnými riadkami.",
 "s.morePart":"Pridať ďalšiu časť",
 "s.moreHint":"Dlhý bloček? Odfoť ho po častiach zhora nadol a nechaj 2–3 spoločné riadky medzi fotkami (z galérie môžeš vybrať aj viac naraz): Kapi spojí položky a odstráni opakované.",
+"s.sheet":"Účtenka spojená z {n} fotiek (Schiaccia PDF): posuňte a skontrolujte",
 "s.parts":"Spojených fotiek: {n}",
 "s.partFail":"Túto časť sa nepodarilo prečítať: bloček zostal nezmenený.",
 "s.partJoined":"Časť pridaná: {n} nových položiek",

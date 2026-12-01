@@ -119,6 +119,7 @@
 "s.pickMany":"Dolg račun? Iz galerije lahko izbereš več fotografij naenkrat, posnetih od zgoraj navzdol z nekaj skupnimi vrsticami.",
 "s.morePart":"Dodaj še en del",
 "s.moreHint":"Dolg račun? Fotografiraj ga po delih, od zgoraj navzdol, in pusti 2–3 skupne vrstice med fotografijami (iz galerije jih lahko izbereš tudi več naenkrat): Kapi združi postavke in odstrani ponovljene.",
+"s.sheet":"Račun združen iz {n} fotografij (Schiaccia PDF): povleci za pregled",
 "s.parts":"Združenih fotografij: {n}",
 "s.partFail":"Tega dela nisem mogel prebrati: račun je ostal nespremenjen.",
 "s.partJoined":"Del dodan: {n} novih postavk",

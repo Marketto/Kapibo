@@ -119,6 +119,7 @@
 "s.pickMany":"Dlouhá účtenka? Z galerie můžeš vybrat více fotek najednou, pořízených shora dolů s několika společnými řádky.",
 "s.morePart":"Přidat další část",
 "s.moreHint":"Dlouhá účtenka? Vyfoť ji po částech shora dolů a nech 2–3 společné řádky mezi fotkami (z galerie jich můžeš vybrat i více najednou): Kapi spojí položky a odstraní opakované.",
+"s.sheet":"Účtenka spojená z {n} fotek (Schiaccia PDF): posuňte a zkontrolujte",
 "s.parts":"Spojeno fotek: {n}",
 "s.partFail":"Tuto část se nepodařilo přečíst: účtenka zůstala beze změny.",
 "s.partJoined":"Část přidána: {n} nových položek",

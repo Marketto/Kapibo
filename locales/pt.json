@@ -119,6 +119,7 @@
 "s.pickMany":"Talão comprido? Na galeria podes escolher várias fotos de uma vez, tiradas de cima para baixo com algumas linhas em comum.",
 "s.morePart":"Adicionar outro pedaço",
 "s.moreHint":"Talão comprido? Fotografa-o por partes, de cima para baixo, deixando 2–3 linhas em comum entre as fotos (também podes escolher várias de uma vez na galeria): a Kapi junta os artigos e tira os repetidos.",
+"s.sheet":"Talão unido de {n} fotos (Schiaccia PDF): desliza para verificar",
 "s.parts":"{n} fotos juntas",
 "s.partFail":"Não consegui ler este pedaço: o talão ficou como estava.",
 "s.partJoined":"Pedaço adicionado: {n} artigos novos",

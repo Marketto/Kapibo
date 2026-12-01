@@ -119,6 +119,7 @@
 "s.pickMany":"Laange Bon? Aus der Galerie kanns du méi Fotoen op eemol wielen, vun uewen no ënnen opgeholl mat e puer gemeinsamen Zeilen.",
 "s.morePart":"Nach e Stéck derbäisetzen",
 "s.moreHint":"Laange Bon? Fotograféier en a Stécker, vun uewen no ënnen, a looss 2–3 gemeinsam Zeilen tëscht de Fotoen (du kanns och méi op eemol aus der Galerie wielen): Kapi setzt d'Posten zesummen an hëlt déi widderholl ewech.",
+"s.sheet":"Bon aus {n} Fotoen zesummegesat (Schiaccia PDF): scroll fir en ze kontrolléieren",
 "s.parts":"{n} Fotoen zesummegesat",
 "s.partFail":"Ech konnt dëst Stéck net liesen: de Bon ass onverännert.",
 "s.partJoined":"Stéck derbäigesat: {n} nei Posten",

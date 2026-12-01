@@ -87,7 +87,7 @@ export function parseReceipt(text) {
     }
     if (stop) continue;
     // Lidl e simili: «Cad 9,99 Pz. 2» sotto la voce (prezzo unitario e pezzi: l'importo è già sulla voce)
-    const cad = l.match(/^\W*c[ae]d\b[^\p{L}]*p[zx2]\W{0,2}\s*(\d+)/iu);
+    const cad = l.match(/^\W*c[ae]d\b[^\p{L}]*p[zxa2]\W{0,2}\s*(\d+)/iu);
     if (cad) { const prev = items[items.length - 1]; if (prev && !prev.qty) prev.qty = +cad[1]; continue; }
     // peso con prezzo al kg senza importo («0,818 kg x 0,98 EUR/kg»): l'importo è sulla riga del nome
     if (/^\W*\d+[.,]\d+\s*kg\s*[x×*]\s*\d+[.,]\d{2}\s*(?:eur|€)?\s*\/?\s*kg\W*$/i.test(l)) continue;
@@ -111,7 +111,8 @@ export function parseReceipt(text) {
       if (prev && !prev.qtyDone) { prev.qty = qty; prev.qtyDone = 1; }
       continue;
     }
-    const isDisc = amount < 0 || hasAny(l, DISCOUNT);
+    // coupon letti male («Coup Lidl Points», «Eupon», «Qoupon»): sono sconti anche se il meno non si vede
+    const isDisc = amount < 0 || hasAny(l, DISCOUNT) || /\b\w?oupo?n\b|\bcoup\b|\blid[li1]\s*p[o0]ints?\b/i.test(l);
     // zero barrato (Ø) letto come 8, 9 o 6: uno sconto pari a metà della voce o più è quasi sempre «-0,06» letto «-8,86»
     if (isDisc && items.length && Math.abs(amount) >= items[items.length - 1].amount * 0.5) { const z = parseFloat(String(Math.abs(amount).toFixed(2)).replace(/^[689]/, "0")); if (z < items[items.length - 1].amount * 0.5) amount = -z; }
     // uno sconto che porterebbe la voce a zero o sotto è letto male: si ignora

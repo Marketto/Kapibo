@@ -165,6 +165,8 @@ main { padding: 6px 14px 20px; max-width: 760px; margin: 0 auto; outline: none; 
 .preview { max-width: 100%; max-height: 220px; border-radius: var(--r-s); display: block; margin: 8px auto; }
 .parts { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
 .parts img { height: 120px; width: auto; border-radius: var(--r-s); flex: none; }
+.sheet { max-height: 60vh; overflow-y: auto; border-radius: var(--r-s); border: 1px solid var(--c-line, #0003); margin: 4px 0; }
+.sheet img { display: block; width: 100%; height: auto; }
 .ritem { display: grid; grid-template-columns: auto minmax(0, 1fr) 96px; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
 .ritem.off { opacity: .45; }
 .ritem .chips { grid-column: 2 / 4; }

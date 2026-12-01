@@ -119,6 +119,7 @@
 "s.pickMany":"Admháil fhada? Ón ngailearaí, is féidir leat roinnt grianghraf a roghnú in aon uair, a tógadh ón mbarr go bun le cúpla líne i gcoitinne.",
 "s.morePart":"Cuir píosa eile leis",
 "s.moreHint":"Admháil fhada? Tóg grianghraif di i gcodanna, ón mbarr go bun, ag fágáil 2–3 líne i gcoitinne idir grianghraif (is féidir roinnt a roghnú in aon uair ón ngailearaí freisin): déanann Kapi na hearraí a cheangal agus baintear na cinn athdhéanta.",
+"s.sheet":"Admháil ceangailte ó {n} grianghraf (Schiaccia PDF): scrollaigh chun é a sheiceáil",
 "s.parts":"{n} grianghraf ceangailte",
 "s.partFail":"Níor éirigh liom an píosa seo a léamh: níor athraíodh an admháil.",
 "s.partJoined":"Píosa curtha leis: {n} mír nua",

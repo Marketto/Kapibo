@@ -119,6 +119,7 @@
 "s.pickMany":"Tiket luzea? Galeriatik hainbat argazki aukera ditzakezu batera, goitik behera egindakoak eta lerro batzuk komunean dituztenak.",
 "s.morePart":"Gehitu beste zati bat",
 "s.moreHint":"Tiket luzea? Atera argazkiak zatika, goitik behera, argazkien artean 2–3 lerro komunean utziz (galeriatik hainbat batera ere aukera ditzakezu): Kapik elementuak batzen ditu eta errepikatuak kentzen ditu.",
+"s.sheet":"Tiketa {n} argazkitatik elkartua (Schiaccia PDF): korritu egiaztatzeko",
 "s.parts":"{n} argazki batuta",
 "s.partFail":"Ezin izan dut zati hau irakurri: txartela lehen bezala dago.",
 "s.partJoined":"Zatia gehituta: {n} elementu berri",

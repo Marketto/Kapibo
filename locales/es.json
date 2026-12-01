@@ -119,6 +119,7 @@
 "s.pickMany":"¿Ticket largo? Desde la galería puedes elegir varias fotos a la vez, hechas de arriba abajo con unas líneas en común.",
 "s.morePart":"Añadir otro trozo",
 "s.moreHint":"¿Ticket largo? Fotografíalo por partes, de arriba abajo, dejando 2–3 líneas en común entre fotos (también puedes elegir varias a la vez desde la galería): Kapi une los artículos y quita los repetidos.",
+"s.sheet":"Ticket unido de {n} fotos (Schiaccia PDF): desliza para revisarlo",
 "s.parts":"{n} fotos unidas",
 "s.partFail":"No pude leer este trozo: el ticket queda como estaba.",
 "s.partJoined":"Trozo añadido: {n} artículos nuevos",

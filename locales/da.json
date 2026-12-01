@@ -119,6 +119,7 @@
 "s.pickMany":"Lang kvittering? Fra galleriet kan du vælge flere billeder på én gang, taget oppefra og ned med nogle fælles linjer.",
 "s.morePart":"Tilføj en del mere",
 "s.moreHint":"Lang kvittering? Fotografer den i dele, oppefra og ned, og lad 2–3 linjer gå igen mellem billederne (du kan også vælge flere på én gang fra galleriet): Kapi samler varerne og fjerner de gentagne.",
+"s.sheet":"Kvittering samlet af {n} fotos (Schiaccia PDF): rul for at tjekke den",
 "s.parts":"{n} billeder samlet",
 "s.partFail":"Jeg kunne ikke læse denne del: kvitteringen er uændret.",
 "s.partJoined":"Del tilføjet: {n} nye varer",

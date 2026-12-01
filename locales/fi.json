@@ -119,6 +119,7 @@
 "s.pickMany":"Pitkä kuitti? Galleriasta voit valita useita kuvia kerralla, otettuina ylhäältä alas muutama yhteinen rivi mukana.",
 "s.morePart":"Lisää toinen osa",
 "s.moreHint":"Pitkä kuitti? Kuvaa se osissa ylhäältä alas ja jätä kuvien väliin 2–3 yhteistä riviä (galleriasta voi valita myös useita kerralla): Kapi yhdistää rivit ja poistaa toistuvat.",
+"s.sheet":"Kuitti yhdistetty {n} kuvasta (Schiaccia PDF): vieritä tarkistaaksesi",
 "s.parts":"{n} kuvaa yhdistetty",
 "s.partFail":"En pystynyt lukemaan tätä osaa: kuitti pysyi ennallaan.",
 "s.partJoined":"Osa lisätty: {n} uutta riviä",

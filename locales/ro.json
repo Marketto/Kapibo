@@ -119,6 +119,7 @@
 "s.pickMany":"Bon lung? Din galerie poți alege mai multe poze deodată, făcute de sus în jos, cu câteva rânduri comune.",
 "s.morePart":"Adaugă încă o parte",
 "s.moreHint":"Bon lung? Fotografiază-l pe bucăți, de sus în jos, lăsând 2–3 rânduri comune între poze (poți alege și mai multe deodată din galerie): Kapi unește articolele și le scoate pe cele repetate.",
+"s.sheet":"Bon unit din {n} poze (Schiaccia PDF): derulează pentru a-l verifica",
 "s.parts":"{n} poze unite",
 "s.partFail":"Nu am putut citi această parte: bonul a rămas cum era.",
 "s.partJoined":"Parte adăugată: {n} articole noi",

@@ -119,6 +119,7 @@
 "s.pickMany":"Lange bon? Uit de galerij kun je meerdere foto's tegelijk kiezen, van boven naar beneden genomen met een paar regels overlap.",
 "s.morePart":"Nog een stuk toevoegen",
 "s.moreHint":"Lange bon? Fotografeer hem in stukken, van boven naar beneden, en laat 2–3 regels overlappen tussen de foto's (je kunt ook meerdere tegelijk uit de galerij kiezen): Kapi voegt de items samen en haalt dubbele weg.",
+"s.sheet":"Bonnetje samengevoegd uit {n} foto's (Schiaccia PDF): scroll om te controleren",
 "s.parts":"{n} foto's samengevoegd",
 "s.partFail":"Dit stuk kon ik niet lezen: de bon is ongewijzigd.",
 "s.partJoined":"Stuk toegevoegd: {n} nieuwe items",

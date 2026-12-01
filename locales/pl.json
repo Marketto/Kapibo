@@ -119,6 +119,7 @@
 "s.pickMany":"Długi paragon? Z galerii możesz wybrać kilka zdjęć naraz, zrobionych od góry do dołu z kilkoma wspólnymi wierszami.",
 "s.morePart":"Dodaj kolejną część",
 "s.moreHint":"Długi paragon? Sfotografuj go po kawałku, od góry do dołu, zostawiając 2–3 wspólne wiersze między zdjęciami (z galerii możesz też wybrać kilka naraz): Kapi łączy pozycje i usuwa powtórzone.",
+"s.sheet":"Paragon złożony z {n} zdjęć (Schiaccia PDF): przewiń, aby sprawdzić",
 "s.parts":"Połączone zdjęcia: {n}",
 "s.partFail":"Nie udało mi się odczytać tej części: paragon pozostał bez zmian.",
 "s.partJoined":"Część dodana: {n} nowych pozycji",

@@ -119,6 +119,7 @@
 "s.pickMany":"Tícket longo? Dende a galería podes escoller varias fotos á vez, feitas de arriba abaixo con algunhas liñas en común.",
 "s.morePart":"Engadir outro anaco",
 "s.moreHint":"Tícket longo? Fotografao por partes, de arriba abaixo, deixando 2–3 liñas en común entre fotos (tamén podes escoller varias á vez dende a galería): Kapi une os artigos e quita os repetidos.",
+"s.sheet":"Tícket unido de {n} fotos (Schiaccia PDF): desliza para revisalo",
 "s.parts":"{n} fotos unidas",
 "s.partFail":"Non puiden ler este anaco: o tícket queda como estaba.",
 "s.partJoined":"Anaco engadido: {n} artigos novos",

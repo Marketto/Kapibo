@@ -119,6 +119,7 @@
 "s.pickMany":"Langer Kassenbon? Aus der Galerie kannst du mehrere Fotos auf einmal wählen, von oben nach unten aufgenommen und mit ein paar gemeinsamen Zeilen.",
 "s.morePart":"Weiteren Teil hinzufügen",
 "s.moreHint":"Langer Kassenbon? Fotografiere ihn in Teilen von oben nach unten und lass 2–3 gemeinsame Zeilen zwischen den Fotos (du kannst auch mehrere auf einmal aus der Galerie wählen): Kapi fügt die Posten zusammen und entfernt doppelte.",
+"s.sheet":"Beleg aus {n} Fotos zusammengefügt (Schiaccia PDF): zum Prüfen scrollen",
 "s.parts":"{n} Fotos verbunden",
 "s.partFail":"Diesen Teil konnte ich nicht lesen: Der Bon ist unverändert.",
 "s.partJoined":"Teil hinzugefügt: {n} neue Posten",

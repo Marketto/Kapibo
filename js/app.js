@@ -429,7 +429,7 @@ async function scanUnite(files, prev = null) {
   const joined = await ocr.unisciFoto(files, (i, n) => { if (scanState?.uniting) { scanState.pct = Math.round(3 + 12 * i / n); scanTick(); render(); } }).catch(() => null);
   if (!scanState?.uniting) return true;                       // annullato
   if (!joined) { urls.forEach(u => URL.revokeObjectURL(u)); scanState = null; return false; }
-  scanSrcs = { files, urls };
+  scanSrcs = { files, urls, sheet: URL.createObjectURL(joined) };
   runScan("receipt", joined, 0);
   return true;
 }
@@ -473,7 +473,8 @@ async function runScan(kind, file, tries, join = null) {
     // la preparazione con Schiaccia non dà avanzamento: la barra avanza piano da sola e, se dopo 90 s non ha finito
     // (telefono lento, poca memoria), si prosegue con la preparazione di Kapibo invece di aspettare per sempre
     const beat = setInterval(() => { if (gen !== scanGen || !scanState?.busy) return clearInterval(beat); scanTick(); scanState.pct = Math.min(19, (scanState.pct || 3) + 1); $("#scanBar")?.style.setProperty("--w", scanState.pct + "%"); }, 1500);
-    const pg = file.type !== "application/pdf" && kind !== "meter" ? await Promise.race([ocr.page(file), new Promise(r => setTimeout(() => r(null), 90000))]) : null;
+    // foglio già unito da Schiaccia (scontrino lungo): è già disteso, dritto e pulito, si legge così com'è
+    const pg = file.sheet ? await ocr.toCanvas(file, 8000) : file.type !== "application/pdf" && kind !== "meter" ? await Promise.race([ocr.page(file), new Promise(r => setTimeout(() => r(null), 90000))]) : null;
     clearInterval(beat);
     if (scanState && gen === scanGen) scanState.phase = "ocr";
     if (gen !== scanGen) return; scanTick(); if (pg) { scanState.pct = 20; $("#scanBar")?.style.setProperty("--w", "20%"); }
@@ -527,7 +528,7 @@ async function runScan(kind, file, tries, join = null) {
     if (kind === "receipt" && ai.ready()) { try { const o = await ai.structureReceipt(text, cats().map(c => c.id), LANGS[lang()]); if (o.items.length) res = { ...res, ...o, ai: true }; } catch (e) { toast(t(e.code || "ai.fail")); } }
     if (gen !== scanGen) return; scanEnd();
     try { localStorage.setItem("kapibo.ocrOk", lng); } catch { /* niente */ }
-    let parts = scanSrcs ? scanSrcs.urls : scanState.url ? [scanState.url] : [], wasTotal = false, added = 0;
+    let parts = scanSrcs ? scanSrcs.urls : scanState.url ? [scanState.url] : [], wasTotal = false, added = 0, sheet = scanSrcs?.sheet || null;
     const srcFiles = scanSrcs ? scanSrcs.files : [file]; scanSrcs = null;
     if (join) {
       const pr = join.res; wasTotal = pr.mode === "total";
@@ -539,7 +540,7 @@ async function runScan(kind, file, tries, join = null) {
       if (!res.store && pr.store) res.store = pr.store;
       res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
     }
-    scanState = { ...scanState, busy: false, text, res, parts, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
+    scanState = { ...scanState, busy: false, text, res, parts, sheet, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
     if (join) toast(t("s.partJoined", { n: added }));
@@ -599,6 +600,7 @@ function reviewReceipt() {
   const diff = r.total != null ? round2(r.total - round2(r.items.reduce((a, b) => a + b.amount, 0))) : null;
   scanState.after = bindReceipt;
   return `<div class="card"><h2>${ic("receipt")} ${t("s.k.receipt")}</h2>
+    ${scanState.sheet ? `<div class="sheet" tabindex="0" role="img" aria-label="${esc(t("s.sheet", { n: scanState.parts.length }))}"><img src="${scanState.sheet}" alt=""></div><p class="muted">${t("s.sheet", { n: scanState.parts.length })}</p>` : ""}
     ${scanState.parts?.length > 1 ? `<div class="parts" role="group" aria-label="${esc(t("s.parts", { n: scanState.parts.length }))}">${scanState.parts.map((u, i) => `<img src="${u}" alt="${esc(t("s.photoAlt"))} ${i + 1}">`).join("")}</div><p class="muted">${t("s.parts", { n: scanState.parts.length })}</p>` : scanState.url ? `<img class="preview" src="${scanState.url}" alt="${esc(t("s.photoAlt"))}">` : ""}
     <button class="btn soft small" type="button" data-act="scanMore">${ic("photo")} ${t("s.morePart")}</button>
     <div class="grid2"><label class="f">${t("e.date")}<input type="date" id="rDate" value="${r.date}"></label><label class="f">${t("s.store")}<input id="rStore" value="${esc(r.store || "")}"></label></div>

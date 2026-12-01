@@ -119,6 +119,7 @@
 "s.pickMany":"Lang kvittering? Fra galleriet kan du velge flere bilder samtidig, tatt ovenfra og ned med noen felles linjer.",
 "s.morePart":"Legg til en del til",
 "s.moreHint":"Lang kvittering? Fotografer den i deler, ovenfra og ned, og la 2–3 linjer gå igjen mellom bildene (du kan også velge flere samtidig fra galleriet): Kapi setter sammen varene og fjerner de gjentatte.",
+"s.sheet":"Kvittering satt sammen av {n} bilder (Schiaccia PDF): rull for å sjekke den",
 "s.parts":"{n} bilder satt sammen",
 "s.partFail":"Jeg klarte ikke å lese denne delen: kvitteringen er uendret.",
 "s.partJoined":"Del lagt til: {n} nye varer",

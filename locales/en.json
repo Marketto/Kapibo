@@ -119,6 +119,7 @@
 "s.pickMany":"Long receipt? From the gallery you can pick several photos at once, taken top to bottom with a few lines in common.",
 "s.morePart":"Add another part",
 "s.moreHint":"Long receipt? Photograph it in parts, top to bottom, leaving 2–3 lines in common between photos (you can also pick several at once from the gallery): Kapi joins the items and drops the repeated ones.",
+"s.sheet":"Receipt joined from {n} photos (Schiaccia PDF): scroll to check it",
 "s.parts":"{n} photos joined",
 "s.partFail":"I couldn't read this part: the receipt is unchanged.",
 "s.partJoined":"Part added: {n} new items",
