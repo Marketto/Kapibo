@@ -3,7 +3,7 @@ import { DEFAULT_CATS, norm } from "./categories.js";
 import { round2 } from "./money.js";
 
 export const SCHEMA = 2;
-const COLL = ["cats", "entries", "incomes", "meters", "readings", "bills", "offers"]; // array di record {id,u,del}
+const COLL = ["cats", "entries", "incomes", "recurring", "meters", "readings", "bills", "offers"]; // array di record {id,u,del}
 const MAPS = ["months", "rules"];                                         // oggetti chiave → record {u}
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -14,7 +14,7 @@ export const today = () => new Date(Date.now() - new Date().getTimezoneOffset() 
 export function emptyState() {
   return {
     schema: SCHEMA, settings: { currency: "EUR", voucher: 8, u: 0 },
-    cats: [], entries: [], incomes: [], meters: [], readings: [], bills: [], offers: [], months: {}, rules: {},
+    cats: [], entries: [], incomes: [], recurring: [], meters: [], readings: [], bills: [], offers: [], months: {}, rules: {},
   };
 }
 

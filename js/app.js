@@ -1,5 +1,6 @@
 // Kapibo — interfaccia. Sezioni: avvio · utilità · mese · scansione · consumi · grafici · altro · dialoghi · sync.
 import { t, setLang, detect, lang, locale, LANGS, monthLabel, apply } from "./i18n.js";
+import { amountAt, nextDue, planEntries } from "./recurring.js";
 import { createStore, idbGet, idbSet, monthSummary, prevMonth, nextMonth, monthOf, today, uid, live, normalize, merge, incomeTotals } from "./store.js";
 import { guessCats, guessReceipt, storeKey, catName, catIcon, norm, isGrocer } from "./categories.js";
 import * as bridge from "./bridge.js";
@@ -88,6 +89,7 @@ async function boot() {
   const h = location.hash.slice(1); if (["month", "usage", "scan", "stats", "more"].includes(h)) tab = h;
   render();
   await legal.gate(kapi.KAPI_SVG);
+  try { syncRecurring(); } catch (e) { console.error(e); }
   startTour(false);
   setTimeout(pendingResume, 900); // lettura interrotta dal sistema: si riprende da sola
   setTimeout(checkMochi, 1200); bridge.listen("kapibo", checkMochi);
@@ -181,7 +183,7 @@ async function onAction(e) {
   const acts = {
     add: () => entryDialog({ cat: b.dataset.cat }),
     edit: () => entryDialog(S().entries.find(x => x.id === id)),
-    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog(cur) : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), album: () => go("more", "#stickers"),
+    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog(cur) : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), rec: () => recDialog(id ? S().recurring.find(x => x.id === id) : {}), recList: () => go("more", "#recurring"), album: () => go("more", "#stickers"),
     cat: () => catDetail(id),
     scanAgain: () => { if (scanState?.file) runScan(scanState.kind, scanState.file, 0); },
     kind: async () => {
@@ -245,7 +247,7 @@ function viewMonth() {
       <div class="stat"><small>${t("m.end")}</small><b>${s.end == null ? "—" : money(s.end)}</b></div>
     </div>
     ${unt != null && Math.abs(unt) >= 1 ? `<p class="muted" style="margin:.8em 0 0">${t(unt > 0 ? "m.untracked" : "m.overtracked", { amt: money(Math.abs(unt)) })}</p>` : ""}
-    <div class="btns"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn soft" data-act="meta">${ic("coin")} ${t("m.addIncome")}</button><button class="btn soft" data-act="bal">${ic("bank")} ${t("bal.btn")}</button></div>
+    <div class="btns"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn soft" data-act="meta">${ic("coin")} ${t("m.addIncome")}</button><button class="btn soft" data-act="bal">${ic("bank")} ${t("bal.btn")}</button><button class="btn soft" data-act="recList">${ic("calendar")} ${t("rec.title")}</button></div>
   </div>
   ${jar}
   <div class="card"><h2>${t("m.byCat")}</h2>
@@ -323,7 +325,7 @@ async function entryDialog(e = {}) {
   const before = nLive(), cat = r.cat?.[0] || "other";
   const vr = String(r.vouch || "").trim(), vc = vr.match(/^(\d+)\s*[x×*]$/i), vouch = vr ? (vc ? round2(+vc[1] * (S().settings.voucher || 8)) : num(vr)) : 0;
   if (vouch == null || vouch < 0) return toast(t("e.badAmount"));
-  store.put("entries", { ...e, amt: round2(amt), cat, d: r.d, m: monthOf(r.d), note: r.note.trim(), src: e.src || "manual", vouch: vouch ? round2(Math.min(vouch, amt)) : undefined });
+  store.put("entries", { ...e, amt: round2(amt), cat, d: r.d, m: monthOf(r.d), note: r.note.trim(), src: e.src || "manual", ...(e.rec ? { auto: 0 } : {}), vouch: vouch ? round2(Math.min(vouch, amt)) : undefined });
   if (r.note.trim()) store.learn(r.note, [r.cat?.[0]]);
   if (isNew && monthOf(r.d) !== cur) { cur = monthOf(r.d); render(); }
   if (isNew) afterSave({ say: addSay(cat), before, cats: [cat], m: monthOf(r.d) }); else { ch.cheer("edit"); unlock(); }
@@ -428,6 +430,58 @@ async function balanceDialog(m0 = monthOf(today())) {
   store.setMonth(m, ids.length ? { bal, end: round2(ids.reduce((a, k) => a + bal[k], 0)) } : { bal: null, end: null });
   if (m !== cur) { cur = m; render(); }
   afterSave({ say: ["meta"] });
+}
+// ---------- spese fisse / ricorrenti (js/recurring.js) ----------
+const EVERY = [1, 2, 3, 6, 12];
+const everyTxt = n => t("rec.every." + n);
+/** Registra le spese fisse dovute fino al mese corrente (all'avvio, al ritorno nell'app, dopo ogni modifica). */
+function syncRecurring() {
+  const st = S(); if (!st) return;
+  const plan = planEntries(st, monthOf(today())); if (!plan.length) return;
+  const fresh = plan.filter(e => !st.entries.some(x => x.id === e.id)).length;
+  store.putMany("entries", plan); if (fresh) toast(t("rec.created", { n: fresh }));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) try { syncRecurring(); } catch { /* niente */ } });
+function recCard() {
+  const rs = live(S().recurring || []).sort((a, b) => a.name.localeCompare(b.name)), m = monthOf(today());
+  return `<div class="card" id="recurring"><h2>${ic("calendar")} ${t("rec.title")}</h2><p class="hint">${t("rec.hint")}</p>
+    ${rs.length ? `<ul class="list">${rs.map(r => {
+      const now = amountAt(r, m) ?? amountAt(r, r.start), nd = nextDue(r, nextMonth(m)), up = (r.steps || []).filter(x => x.from > m).sort((a, b) => (a.from < b.from ? -1 : 1))[0];
+      const sub = [everyTxt(r.every || 1), nd ? t("rec.nextDue", { m: monthLabel(nd, { month: "short", year: "numeric" }) }) : t("rec.ended"), up ? t("rec.next", { m: monthLabel(up.from, { month: "short", year: "numeric" }), amt: money(up.amt) }) : ""].filter(Boolean).join(" · ");
+      return `<li><button class="item" data-act="rec" data-id="${esc(r.id)}"><span class="emo">${catIcon(cats().find(c => c.id === r.cat) || {})}</span>
+        <span class="name">${esc(r.name)}<br><small class="muted">${esc(sub)}</small></span><span class="amt">${now != null ? money(now) : ""}</span></button></li>`; }).join("")}</ul>` : `<p class="muted">${t("rec.none")}</p>`}
+    <div class="btns"><button class="btn" data-act="rec">${ic("plus")} ${t("rec.new")}</button></div></div>`;
+}
+async function recDialog(rec = {}) {
+  const isNew = !rec.id, m = monthOf(today());
+  const steps = [...(rec.steps || [])].sort((a, b) => (a.from < b.from ? -1 : 1)), base = steps[0] || { from: rec.start || m, amt: null }, vars = steps.slice(1);
+  const vrow = (x, i) => `<div class="bal-row" data-row="${i}"><label class="f">${t("rec.stepFrom")}<input type="month" name="sf_${i}" value="${x.from || ""}"></label>
+    <label class="f">${t("rec.amount")}<input name="sa_${i}" inputmode="decimal" autocomplete="off" value="${x.amt != null ? fmtNum(x.amt, locale()) : ""}"></label>
+    <button type="button" class="icon-btn" data-del-row aria-label="${esc(t("rec.removeStep"))}">${ic("close")}</button></div>`;
+  const r = await dialog(isNew ? t("rec.new") : t("rec.edit"), `
+    <label class="f">${t("rec.name")}<input name="name" value="${esc(rec.name || "")}" maxlength="60" required placeholder="${esc(t("rec.namePh"))}"></label>
+    <fieldset><legend>${t("e.cat")}</legend>${catChips("cat", [rec.cat || "mortgage"])}</fieldset>
+    <div class="grid2"><label class="f">${t("rec.amount")}<input class="amt" name="amt" inputmode="decimal" autocomplete="off" required value="${base.amt != null ? fmtNum(base.amt, locale()) : ""}" placeholder="0,00"></label>
+    <label class="f">${t("rec.everyL")}<select name="every">${EVERY.map(n => `<option value="${n}" ${(rec.every || 1) === n ? "selected" : ""}>${esc(everyTxt(n))}</option>`).join("")}</select></label></div>
+    <div class="grid2"><label class="f">${t("rec.start")}<input type="month" name="start" value="${rec.start || m}" required></label>
+    <label class="f">${t("rec.day")}<input name="day" type="number" min="1" max="31" inputmode="numeric" value="${rec.day || 1}"></label></div>
+    <label class="f">${t("rec.end")}<input type="month" name="end" value="${rec.end || ""}"></label>
+    <fieldset><legend>${t("rec.steps")}</legend><p class="hint">${t("rec.stepsHint")}</p><div id="recSteps">${vars.map(vrow).join("")}</div>
+    <button type="button" class="btn soft small" id="recAdd">${ic("plus")} ${t("rec.addStep")}</button></fieldset>`,
+    { extra: isNew ? "" : `<button class="btn danger" value="del" formnovalidate>${t("ui.delete")}</button>`,
+      onOpen: f => {
+        let n = vars.length;
+        f.querySelector("#recAdd").addEventListener("click", () => { f.querySelector("#recSteps").insertAdjacentHTML("beforeend", vrow({ from: nextMonth(m) }, n++)); apply(f); });
+        f.addEventListener("click", e => { const x = e.target.closest("[data-del-row]"); if (!x) return; const rw = x.closest(".bal-row"); rw.hidden = true; rw.querySelectorAll("input").forEach(i => (i.value = "")); });
+      } });
+  if (!r) return;
+  if (r._btn === "del") { store.remove("recurring", rec.id); toast(t("rec.deleted"), { label: t("ui.undo"), run: () => store.put("recurring", { ...rec, del: 0 }) }); return; }
+  const amt = num(r.amt); if (amt == null) return toast(t("e.badAmount"));
+  const start = r.start || m, list = [{ from: start, amt: round2(amt) }];
+  for (const k of Object.keys(r).filter(k => k.startsWith("sf_"))) { const i = k.slice(3), from = r[k], v = num(r["sa_" + i]); if (from && v != null && from > start) list.push({ from, amt: round2(v) }); }
+  const cat = r.cat?.[0] || guessCats(r.name.trim())[0] || "other";
+  store.put("recurring", { ...rec, name: r.name.trim(), cat, every: +r.every || 1, day: Math.min(31, Math.max(1, +r.day || 1)), start, end: r.end && r.end >= start ? r.end : null, steps: list });
+  syncRecurring(); afterSave({ say: ["meta"] });
 }
 const lastDay = m => { const [y, mo] = m.split("-").map(Number); return m + "-" + String(new Date(y, mo, 0).getDate()).padStart(2, "0"); };
 
@@ -1005,6 +1059,7 @@ function viewMore() {
     <label class="f">${ic("home")} ${t("o.mochi")}<select id="oMochi">${["ask", "always", "never"].map(v => `<option value="${v}" ${mochiMode() === v ? "selected" : ""}>${t("o.mochi." + v)}</option>`).join("")}</select></label>
     <p class="hint">${t("o.mochiHint")}</p>
     ${vb ? `<p class="muted">${t("o.vBalance", { v: money(vb) })}</p>` : ""}</div>
+  ${recCard()}
   ${albumCard()}
   <div class="card"><h2>${ic("sheet")} ${t("o.import")}</h2><p class="muted">${t("o.importHint")}</p><p class="hint">${t("o.impHint2")}</p><div class="btns"><button class="btn" data-act="import">${ic("sheet")} ${t("o.importBtn")}</button>${gd.canPick() ? `<button class="btn soft" data-act="importDrive">${ic("cloud")} ${t("o.importDrive")}</button>` : ""}</div></div>
   ${installCard()}
