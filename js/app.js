@@ -183,7 +183,7 @@ async function onAction(e) {
   const acts = {
     add: () => entryDialog({ cat: b.dataset.cat }),
     edit: () => entryDialog(S().entries.find(x => x.id === id)),
-    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog(cur) : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), rec: () => recDialog(id ? S().recurring.find(x => x.id === id) : {}), recList: () => go("more", "#recurring"), album: () => go("more", "#stickers"),
+    meta: () => incomeDialog(), inc: () => id === "end" ? balanceDialog(cur) : incomeDialog(id === "start" ? { k: id } : S().incomes.find(x => x.id === id)), bal: () => balanceDialog(), moreAdd: () => moreSheet(), rec: () => recDialog(id ? S().recurring.find(x => x.id === id) : {}), recList: () => go("more", "#recurring"), album: () => go("more", "#stickers"),
     cat: () => catDetail(id),
     scanAgain: () => { if (scanState?.file) runScan(scanState.kind, scanState.file, 0); },
     kind: async () => {
@@ -247,7 +247,7 @@ function viewMonth() {
       <div class="stat"><small>${t("m.end")}</small><b>${s.end == null ? "—" : money(s.end)}</b></div>
     </div>
     ${unt != null && Math.abs(unt) >= 1 ? `<p class="muted" style="margin:.8em 0 0">${t(unt > 0 ? "m.untracked" : "m.overtracked", { amt: money(Math.abs(unt)) })}</p>` : ""}
-    <div class="btns"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn soft" data-act="meta">${ic("coin")} ${t("m.addIncome")}</button><button class="btn soft" data-act="bal">${ic("bank")} ${t("bal.btn")}</button><button class="btn soft" data-act="recList">${ic("calendar")} ${t("rec.title")}</button></div>
+    <div class="split"><button class="btn" data-act="add">${ic("plus")} ${t("m.addExpense")}</button><button class="btn more" data-act="moreAdd" aria-haspopup="dialog" aria-label="${esc(t("m.moreAdd"))}">${ic("next")}</button></div>
   </div>
   ${jar}
   <div class="card"><h2>${t("m.byCat")}</h2>
@@ -373,6 +373,14 @@ async function incomeDialog(e = {}) {
   if (m !== cur) { cur = m; render(); }
   const sv = monthSummary(S(), m).savings;
   afterSave({ say: sv == null ? ["meta"] : sv > 0 ? ["saveUp", { amt: money(sv) }, 1] : sv < 0 ? ["saveDown"] : ["meta"] });
+}
+/** Freccia accanto a «+ Spesa»: pannello dal basso con le altre azioni del mese. */
+async function moreSheet() {
+  const d = $("#dlg"); d.classList.add("sheet");
+  const it = (v, i, k) => `<button class="sheet-item" value="${v}">${ic(i)} ${esc(t(k))}</button>`;
+  const r = await dialog(t("m.sheetTitle"), `<div class="sheet-list">${it("meta", "coin", "m.addIncome")}${it("bal", "bank", "bal.btn")}${it("rec", "calendar", "rec.title")}</div>`, { ok: null, cancel: null });
+  d.classList.remove("sheet");
+  if (r?._btn === "meta") incomeDialog(); else if (r?._btn === "bal") balanceDialog(); else if (r?._btn === "rec") go("more", "#recurring");
 }
 /** Saldi di fine mese dei conti: conti bancari scelti dall'utente in settings.accounts [{id,name,kind:"bank"}], più i
  *  contanti, riga fissa e sempre ultima (id "cash"). Saldi in months[m].bal {id: saldo}; la somma è il saldo finale
