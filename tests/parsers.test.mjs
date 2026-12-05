@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
+import { findChain, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -285,4 +285,10 @@ test("formato OVS: codice a barre sotto il nome, «1,0 X prezzo», riga del codi
   assert.equal(r.store, "OVS");
   assert.deepEqual(r.items.map(i => [i.name, i.amount]), [["Maglia Prova Blu", 19], ["Crema Mani Prova + Omaggio", 4.5]]);
   assert.equal(r.total, 23.5);
+});
+
+test("«Pagamento elettronico» in testa non fa credere che sia Euronics", () => {
+  const r = parseReceipt(["0VS", "Via dei Test 1", "Pagamento elettronico 10,00", "MAGLIA PROVA 10,00", "TOTALE 10,00"].join("\n"));
+  assert.equal(r.store, "OVS");
+  assert.notEqual(findChain("NEGOZIO PROVA\nPagamento elettronico\nDocumento commerciale"), "Euronics");
 });
