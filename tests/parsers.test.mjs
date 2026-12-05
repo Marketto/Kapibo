@@ -276,3 +276,13 @@ test("buoni pasto: righe ripetute non si sommano; zero barrato corretto con tota
   assert.equal(r.total, 43.05);
   assert.equal(r.vouchers, 35);
 });
+
+test("formato OVS: codice a barre sotto il nome, «1,0 X prezzo», riga del codice che ripete l'importo, sconto riciclo, totale dal pagamento", () => {
+  const r = parseReceipt(["NEGOZIO PROVA", "OVS SPA", "Via dei Test 1", "DESCRIZIONE IVA prezzo",
+    "MAGLIA PROVA BLU", "8051553000001", "1,0 X 20,00", "1 Vit y.", "1 x 20,00", "2889948-036 VI* 20,00", "RICICLIAMO I TUOI AB VI* -1,00",
+    "CREMA MANI PROVA", "+ OMAGGIO", "8051553000002", "1,0 X 5,00", "1 x 5,00", "svaghi, Pa VI 5,05", "RICICLIAMO I TUOI AB VI* \"0,50",
+    "RICICLIAMO I TUOI AB", "TOTALE COMPLESSIVO", "Pagamento elettronico 23,50", "Importo pagato 23,50"].join("\n"));
+  assert.equal(r.store, "OVS");
+  assert.deepEqual(r.items.map(i => [i.name, i.amount]), [["Maglia Prova Blu", 19], ["Crema Mani Prova + Omaggio", 4.5]]);
+  assert.equal(r.total, 23.5);
+});

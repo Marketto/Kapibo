@@ -5,16 +5,17 @@ import { lines, hasAny, findDate, norm } from "./util.js";
 const TOTAL = ["totale", "totale complessivo", "total", "totaal", "summe", "gesamt", "gesamtbetrag", "zu zahlen", "importe", "a pagar", "somme", "montant", "razem", "suma", "celkem", "osszesen", "yhteensa", "summa", "totalt", "итог", "итого", "всего", "сума", "σύνολο", "合計", "合计", "总计", "합계", "المجموع", "toplam", "iomlan"];
 const SKIP = ["subtotale", "subtotal", "articoli", "totale articoli", "n. pezzi", "pezzi", "iva", "di cui iva", "imponibile", "vat", "mwst", "tva", "ндс", "pagamento", "contante", "contanti", "resto", "carta di credito", "carta credito", "carta di debito", "pagato con carta", "bancomat", "pos", "credito", "debito", "elettronico", "visa", "mastercard", "maestro", "change", "cash", "rückgeld", "wechselgeld", "monnaie", "cambio", "documento commerciale", "scontrino", "cassa", "cassiere", "operatore", "transazione", "punti", "saldo punti", "fidaty", "tessera", "partita iva", "p iva", "piva", "tel", "via", "grazie", "arrivederci", "rt", "n doc", "doc n", "importo pagato", "totale euro", "non riscosso", "sconto in fattura", "valore sconti", "totale sconti"];
 const VOUCHER = ["buoni pasto", "buono pasto", "ticket restaurant", "ticket", "edenred", "pluxee", "sodexo", "day", "up day", "yes ticket", "meal voucher", "tickets restaurant", "essen", "gutschein"];
-const DISCOUNT = ["sconto", "sc ", "promo", "offerta", "coupon", "risparmio", "rabatt", "remise", "descuento", "discount", "скидка", "割引", "할인"];
+const DISCOUNT = ["sconto", "sc ", "promo", "offerta", "coupon", "risparmio", "riciclia", "tuoi ab", "rabatt", "remise", "descuento", "discount", "скидка", "割引", "할인"];
 const CODE = /^\W*art\s*\/|^\W*(?:art\.?\s*\/?\s*ean|ean|cod(?:ice)?\.?|plu|sku|rif\.?)\b\s*[:.]?\s*[\w-]*\d{4,}/i;
 // "2 x 0,89", "5 PZ x 0.89 EUR/PZ", "0,512 KG x 2,49 €/KG"
 // "2 x 1,29", "Pz. 1 x 0,10" (OCR: "z. 1 Xx = 0,10")
 const QTY = /^(?:(?:p?z|pz|nr?)\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:pz|pezzi|pc|pcs|n|nr|st|stk|kg|g|lt?)?\.?\s*[x×*]+[\s=]*(\d+[.,]\d{2,3})/i;
 // riga del peso sotto il nome letta sporca ("(Pî<‘2 pogy1©'"9  29,44"): non è un nome
+const isDiscLine = l => /(?:^|\s)[-–]\s?\d+[.,]\d{2}/.test(l) || hasAny(l, DISCOUNT);
 const junk = s => /^\s*\(/.test(s) || (s.match(/[<>©®"“”‘|{}[\]=^~]/g) || []).length >= 2 || (s.match(/\d/g) || []).length >= (s.match(/\p{L}/gu) || []).length;
 const UNIT = /\b(?:eur|euro|€)?\s*\/?\s*(?:pz|pezzo|pezzi|kg|lt?|cad|pc|stk)\b|€|\beur(?:o)?\b/gi;
 // Catene note: il nome si cerca in tutto lo scontrino (il logo spesso non si legge), poi il sito www.<nome>.it
-const CHAINS = [["eurospin", "Eurospin"], ["esselunga", "Esselunga"], ["ipercoop", "Ipercoop"], ["coop", "Coop"], ["conad", "Conad"], ["lidl", "Lidl"], ["aldi", "Aldi"], ["carrefour", "Carrefour"], ["penny", "Penny"], ["despar", "Despar"], ["eurospar", "Eurospar"], ["interspar", "Interspar"], ["tigros", "Tigros"], ["famila", "Famila"], ["bennet", "Bennet"], ["unes", "Unes"], ["crai", "Crai"], ["todis", "Todis"], ["naturasi", "NaturaSì"], ["tuodi", "Tuodì"], ["in's mercato", "In's"], ["md spa", "MD"], ["pam panorama", "Pam"], ["panorama", "Panorama"], ["simply", "Simply"], ["sigma", "Sigma"], ["iper la grande", "Iper"], ["decathlon", "Decathlon"], ["ikea", "IKEA"], ["leroy merlin", "Leroy Merlin"], ["mediaworld", "MediaWorld"], ["unieuro", "Unieuro"], ["euronics", "Euronics"], ["tigota", "Tigotà"], ["acqua & sapone", "Acqua & Sapone"], ["acqua e sapone", "Acqua & Sapone"], ["rewe", "REWE"], ["edeka", "EDEKA"], ["mercadona", "Mercadona"], ["auchan", "Auchan"], ["leclerc", "E.Leclerc"], ["tesco", "Tesco"], ["sainsbury", "Sainsbury's"], ["emisfero", "Emisfero"], ["misfero", "Emisfero"], ["sfero", "Emisfero"], ["gros", "GROS"], ["elite", "Elite"], ["prix", "Prix"], ["deco", "Decò"], ["dpiu", "Dpiù"], ["mercato", null]].filter(c => c[1]);
+const CHAINS = [["eurospin", "Eurospin"], ["esselunga", "Esselunga"], ["ipercoop", "Ipercoop"], ["coop", "Coop"], ["conad", "Conad"], ["lidl", "Lidl"], ["aldi", "Aldi"], ["carrefour", "Carrefour"], ["penny", "Penny"], ["despar", "Despar"], ["eurospar", "Eurospar"], ["interspar", "Interspar"], ["tigros", "Tigros"], ["famila", "Famila"], ["bennet", "Bennet"], ["unes", "Unes"], ["crai", "Crai"], ["todis", "Todis"], ["naturasi", "NaturaSì"], ["tuodi", "Tuodì"], ["in's mercato", "In's"], ["md spa", "MD"], ["pam panorama", "Pam"], ["panorama", "Panorama"], ["simply", "Simply"], ["sigma", "Sigma"], ["iper la grande", "Iper"], ["decathlon", "Decathlon"], ["ikea", "IKEA"], ["leroy merlin", "Leroy Merlin"], ["mediaworld", "MediaWorld"], ["unieuro", "Unieuro"], ["euronics", "Euronics"], ["tigota", "Tigotà"], ["acqua & sapone", "Acqua & Sapone"], ["acqua e sapone", "Acqua & Sapone"], ["rewe", "REWE"], ["edeka", "EDEKA"], ["mercadona", "Mercadona"], ["auchan", "Auchan"], ["leclerc", "E.Leclerc"], ["tesco", "Tesco"], ["sainsbury", "Sainsbury's"], ["emisfero", "Emisfero"], ["misfero", "Emisfero"], ["sfero", "Emisfero"], ["gros", "GROS"], ["elite", "Elite"], ["prix", "Prix"], ["deco", "Decò"], ["dpiu", "Dpiù"], ["ovs", "OVS"], ["zara", "Zara"], ["h&m", "H&M"], ["primark", "Primark"], ["upim", "Upim"], ["coin", "Coin"], ["mercato", null]].filter(c => c[1]);
 const lcs = (a, b) => { let best = 0; for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) { let k = 0; while (a[i + k] && a[i + k] === b[j + k]) k++; if (k > best) best = k; } return best; };
 export function findChain(text) {
   const n = norm(text).replace(/\s+/g, " ");
@@ -84,8 +85,11 @@ export function parseReceipt(text) {
     const l = /\b(?:kg|g|lt?)\b|[x×*]/i.test(l1) ? l1 : l1.replace(/(\d[.,]\d{2})\d(?=[^\d]*$)/, "$1 ");
     // codici articolo (IKEA "Art/Ean 123", "Cod. 456"): non sono prodotti e non interrompono il nome sopra
     if (CODE.test(l)) continue;
+    // codice a barre da solo sotto il nome (OVS «8051553922365»): non interrompe il nome
+    if (/^\W*[0O]?\d{7,14}\W*$/.test(l)) continue;
     if (!date) date = findDate(l);
-    if (!store && i < 4 && /[a-z]{3}/i.test(l) && !/\d{3,}/.test(l)) store = l.slice(0, 40);
+    // negozio: tra le prime righe, mai una riga che si ripete (OVS «RICICLIAMO I TUOI AB» sotto ogni voce)
+    if (!store && i < 4 && /[a-z]{3}/i.test(l) && !/\d{3,}/.test(l) && L.filter(x => x.trim() === l.trim()).length < 2) store = l.slice(0, 40);
     const am = findAmounts(l);
     // buoni pasto: più righe possono ripetere lo stesso importo («Ticket non riscosso», «Buoni Pasto:»), vale il più alto
     if (hasAny(l, VOUCHER) && am.length) { vouchers = Math.max(vouchers, round2(Math.abs(am[am.length - 1]))); continue; }
@@ -106,6 +110,10 @@ export function parseReceipt(text) {
       // riga di solo nome (il prezzo è sotto, es. "Crodino" / "3 x 2,50 7,50")
       // il codice articolo in coda («SET CIOTOLE ACCIAIO-0524985») non conta e non resta nel nome
       const ln = l.replace(/[-\s]+[\d@]{6,}\w?\s*$/, "");
+      // riga col solo codice IVA («1 Vit y.», «VI*»): non è un nome
+      if (/^\W*\d?\s*v[il1t|]{1,2}[*°t]?\W*(?:\s\w)?\W*$/i.test(ln)) continue;
+      // seconda riga del nome («+ BISCOTTO» sotto «PB HAND CREAM»): si aggiunge al nome sopra
+      if (lastName && /^\s*[+&]/.test(ln) && /\p{L}{3}/u.test(ln)) { lastName = lastName + " " + ln.trim(); continue; }
       lastName = items.length || i > 3 ? (/\p{L}{3}/u.test(ln) && !hasAny(ln, SKIP) && !/\d{5,}/.test(ln) ? ln : null) : null;
       continue;
     }
@@ -116,12 +124,14 @@ export function parseReceipt(text) {
     // riga "2 x 1,29" sotto il nome: l'importo appartiene alla voce successiva o precedente
     if (q && !/\p{L}{3}/u.test(l.replace(QTY, "").replace(UNIT, ""))) {
       const qty = parseFloat(q[1].replace(",", ".")), next = L[i + 1], prev = items[items.length - 1];
-      if (lastName) { push(lastName, am.length > 1 ? am[am.length - 1] : qty * am[0], qty); continue; }
+      if (lastName) { push(lastName, am.length > 1 ? am[am.length - 1] : qty * am[0], qty); if (items.length) items[items.length - 1].fromQty = 1; continue; }
       // il prodotto (con il totale) è sulla riga dopo: la quantità va a lui
       if (next && findAmounts(next).length && /\p{L}{3}/u.test(next)) { pendingQty = qty; continue; }
       if (prev && !prev.qtyDone) { prev.qty = qty; prev.qtyDone = 1; }
       continue;
     }
+    // OVS e simili: dopo «1,0 X 22,95» la riga «2889948-036 VI* 22,95» ripete l'importo con il codice: non è una voce nuova
+    { const prev = items[items.length - 1]; if (prev?.fromQty && !prev.dupDone && amount > 0 && (!/\p{L}{3}/u.test(cleanName(name)) || /\bV[Il1|][*t°]?(\s|$)/i.test(l)) && !hasAny(l, DISCOUNT)) { prev.dupDone = 1; continue; } }
     // coupon letti male («Coup Lidl Points», «Eupon», «Qoupon»): sono sconti anche se il meno non si vede
     const isDisc = amount < 0 || hasAny(l, DISCOUNT) || /\b\w?oupo?n\b|\bcoup\b|\blid[li1]\s*p[o0]ints?\b/i.test(l);
     // zero barrato (Ø) letto come 8, 9 o 6: uno sconto pari a metà della voce o più è quasi sempre «-0,06» letto «-8,86»
@@ -129,7 +139,10 @@ export function parseReceipt(text) {
     // uno sconto che porterebbe la voce a zero o sotto è letto male: si ignora
     if (isDisc && items.length && Math.abs(amount) >= items[items.length - 1].amount) continue;
     if (isDisc) { const prev = items[items.length - 1]; if (prev) { prev.amount = round2(prev.amount - Math.abs(amount)); prev.discount = round2((prev.discount || 0) + Math.abs(amount)); } continue; }
+    // nome fatto solo del codice IVA («VI*», «Vit», «Vit Y», «A», «B»): non è un nome
+    if (/^\W*(?:v[il1t|]{1,2}[*°t]?|[abcde]|\d{4,}\s?-\s?\d{2,3}(?:\s+v[il1t|]{1,2}[*°t]?)?)\W*(?:\s\w)?\W*$/i.test(name)) name = "";
     if (lastName && (junk(name) || !/\p{L}{3}/u.test(cleanName(name)))) { push(lastName, amount); continue; }
+    if (!name && !isDiscLine(l)) continue;
     if (!/\p{L}{2}/u.test(cleanName(name))) {
       // solo importo: appartiene al nome sulla riga sopra
       if (lastName) { push(lastName, amount); continue; }
@@ -141,6 +154,8 @@ export function parseReceipt(text) {
   const sum = round2(items.reduce((a, b) => a + b.amount, 0));
   // buoni = totale − pagato in altro modo; se la differenza ha gli stessi euro del valore letto, vale lei
   // (zero barrato: «35,00» letto «35,88»)
+  // totale non letto (cifre grandi e strette in fondo): vale quanto si è pagato, più i buoni
+  if (total == null && other.length) { const c = {}; for (const x of other) c[x] = (c[x] || 0) + 1; total = round2(+Object.entries(c).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0] + (vouchers || 0)); }
   vouchers = fixVouchers(vouchers, total, other);
   return { items, total, date, store, vouchers, sum, other };
 }
