@@ -608,4 +608,13 @@
 "mochi.never":"Ná fiafraigh arís",
 "mochi.neverToast":"Ceart go leor, ní fhiafróidh mé arís. Is féidir é a chur ar ais air in Tuilleadh.",
 "mochi.sent":"Seolta chuig Mochi Spesa 🍡 (táirgí: {n})",
-"mochi.prices":"Clóscríobh na praghsanna agus sábháil 💰"}
+"mochi.prices":"Clóscríobh na praghsanna agus sábháil 💰",
+"s.coupon":"Dearbhán lascaine",
+"s.couponHint":"dearbháin, cúpóin, creidmheas siopa",
+"s.couponAs":"Taifead an dearbhán mar",
+"s.couponDisc":"Lascaine ar chaiteachas",
+"s.couponRefund":"Aisíocaíocht (ioncam)",
+"s.couponLine":"Dearbhán lascaine",
+"tour.coupon.t":"Dearbháin lascaine",
+"tour.coupon.p":"Má tá dearbhán nó cúpón ar an admháil, coinníonn Kapi na míreanna ar phraghas iomlán agus an dearbhán as féin: roghnaigh an taifeadfaidh tú mar lascaine nó mar aisíocaíocht é.",
+"news.1130":"Dearbháin lascaine: má tá dearbhán nó cúpón ar an admháil, fanann na míreanna ar phraghas iomlán agus is líne ar leith é an dearbhán, le taifeadadh mar lascaine ar chaiteachas nó mar aisíocaíocht. Léitear admhálacha fada i gcúpla grianghraf níos fearr."}

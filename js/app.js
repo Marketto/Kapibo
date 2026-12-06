@@ -680,6 +680,8 @@ async function runScan(kind, file, tries, join = null) {
       if (!res.store && pr.store) res.store = pr.store;
       res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
     }
+    // buono sconto a parte (OVS «Ricicliamo», coupon): voci a prezzo pieno e il buono come cifra sola
+    if (kind === "receipt" && res) { const { splitCoupon } = await import("./parsers/receipt.js"); res = splitCoupon(res); }
     scanState = { ...scanState, busy: false, text, res, parts, sheet, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
@@ -737,7 +739,7 @@ function scanView() {
 
 function reviewReceipt() {
   const r = scanState.res, on = r.items.filter(i => i.on), sum = round2(on.reduce((a, b) => a + b.amount, 0));
-  const diff = r.total != null ? round2(r.total - round2(r.items.reduce((a, b) => a + b.amount, 0))) : null;
+  const cp = r.couponAmt > 0 ? r.couponAmt : 0, diff = r.total != null ? round2(r.total - round2(r.items.reduce((a, b) => a + b.amount, 0) - cp)) : null;
   scanState.after = bindReceipt;
   return `<div class="card"><h2>${ic("receipt")} ${t("s.k.receipt")}</h2>
     ${scanState.sheet ? `<div class="sheet" tabindex="0" role="img" aria-label="${esc(t("s.sheet", { n: scanState.parts.length }))}"><img src="${scanState.sheet}" alt=""></div><p class="muted">${t("s.sheet", { n: scanState.parts.length })}</p>` : ""}
@@ -751,7 +753,9 @@ function reviewReceipt() {
     <div id="rItems">${r.items.map(itemRow).join("")}</div>
     <button class="btn soft small" id="rAdd" type="button">${ic("plus")} ${t("s.addLine")}</button>
     <label class="f">${ic("ticket")} ${t("s.vouchersPaid")}<input id="rVouch" inputmode="decimal" value="${r.vouchers ? fmtNum(r.vouchers, locale()) : ""}"></label>
-    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}<p><b>${t("s.selected", { n: on.length, sum: money(sum) })}</b></p></div>
+    <label class="f">${ic("coin")} ${t("s.coupon")} <span class="hint">${t("s.couponHint")}</span><input id="rCoupon" inputmode="decimal" placeholder="0,00" value="${cp ? fmtNum(cp, locale()) : ""}"></label>
+    ${cp ? `<div class="seg" role="group" aria-label="${esc(t("s.couponAs"))}">${["disc", "refund"].map(m => `<button type="button" class="chip" data-coupon="${m}" aria-pressed="${(r.couponAs || "disc") === m}">${t(m === "disc" ? "s.couponDisc" : "s.couponRefund")}</button>`).join("")}</div>` : ""}
+    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p><b>${t("s.selected", { n: on.length, sum: money(round2(sum - cp)) })}</b></p></div>
     <div class="btns"><button class="btn" id="rSave" ${on.length ? "" : "disabled"}>${ic("check")} ${t("s.addAll", { n: on.length })}</button></div></div>`;
 }
 const itemRow = it => `<div class="ritem ${it.on ? "" : "off"}" data-i="${it.i}">
@@ -789,6 +793,8 @@ function bindReceipt() {
   $("#rDate").onchange = e => (r.date = e.target.value);
   $("#rStore").onchange = e => (r.store = e.target.value);
   $("#rVouch").onchange = e => (r.vouchers = num(e.target.value) || 0);
+  $("#rCoupon").onchange = e => { const v = num(e.target.value); r.couponAmt = v > 0 ? round2(v) : 0; refresh(); };
+  document.querySelectorAll("[data-coupon]").forEach(b => (b.onclick = () => { r.couponAs = b.dataset.coupon; refresh(); }));
   $("#rSave").onclick = saveReceipt;
 }
 function saveReceipt() {
@@ -800,9 +806,15 @@ function saveReceipt() {
   if (r.store && r.mode === "total" && on[0]?.changed) store.learn(storeKey(r.store), on[0].cats);
   // buoni pasto usati: divisi tra le spese dello scontrino in proporzione all'importo
   const es = Object.entries(g).map(([cat, x]) => ({ d, m, cat, amt: round2(x.amt), items: x.items, note: r.store || t("s.k.receipt"), src: "receipt", doc })), tot = es.reduce((a, x) => a + x.amt, 0);
-  if (r.vouchers > 0 && tot > 0) { let left = round2(Math.min(r.vouchers, tot)); es.sort((a, b) => a.amt - b.amt).forEach((x, i) => { const v = i === es.length - 1 ? left : round2(Math.min(x.amt, r.vouchers * x.amt / tot)); if (v > 0) x.vouch = v; left = round2(left - v); }); }
+  // buono sconto: come sconto si toglie dalle spese in proporzione (con la riga «Buono sconto» tra le voci),
+  // come rimborso resta a parte, tra le entrate del mese
+  const cp = r.couponAmt > 0 && tot > 0 ? round2(Math.min(r.couponAmt, tot)) : 0;
+  if (cp && r.couponAs === "refund") store.put("incomes", { m, d, k: "refunds", amt: cp, note: [t("s.couponLine"), r.store].filter(Boolean).join(" · "), src: "receipt", doc });
+  else if (cp) { let left = cp; es.sort((a, b) => a.amt - b.amt).forEach((x, i) => { const v = i === es.length - 1 ? left : round2(cp * x.amt / tot); x.amt = round2(x.amt - v); x.items = [...(x.items || []), { n: t("s.couponLine"), a: -v }]; left = round2(left - v); }); }
+  const tot2 = cp && r.couponAs !== "refund" ? round2(tot - cp) : tot;
+  if (r.vouchers > 0 && tot2 > 0) { let left = round2(Math.min(r.vouchers, tot2)); es.sort((a, b) => a.amt - b.amt).forEach((x, i) => { const v = i === es.length - 1 ? left : round2(Math.min(x.amt, r.vouchers * x.amt / tot2)); if (v > 0) x.vouch = v; left = round2(left - v); }); }
   store.putMany("entries", es);
-  const sum = round2(on.reduce((a, i) => a + i.amount, 0));
+  const sum = round2(on.reduce((a, i) => a + i.amount, 0) - (cp && r.couponAs !== "refund" ? cp : 0));
   scanState = null; cur = m; tab = "month"; kapi.confetti(); go("month");
   afterSave({ say: [sum > 100 ? "receiptBig" : "receipt", { n: on.length, sum: money(sum) }, 1], before, cats: Object.keys(g), m });
   toast(t("s.saved", { n: Object.keys(g).length }));

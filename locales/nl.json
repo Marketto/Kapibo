@@ -608,4 +608,13 @@
 "mochi.never":"Niet meer vragen",
 "mochi.neverToast":"Oké, ik vraag het niet meer. Je zet het weer aan via “Meer”.",
 "mochi.sent":"Naar Mochi Spesa gestuurd 🍡 (producten: {n})",
-"mochi.prices":"Typ de prijzen en bewaar 💰"}
+"mochi.prices":"Typ de prijzen en bewaar 💰",
+"s.coupon":"Kortingsbon",
+"s.couponHint":"bonnen, coupons, winkeltegoed",
+"s.couponAs":"Boek de bon als",
+"s.couponDisc":"Korting op uitgaven",
+"s.couponRefund":"Terugbetaling (inkomsten)",
+"s.couponLine":"Kortingsbon",
+"tour.coupon.t":"Kortingsbonnen",
+"tour.coupon.p":"Staat er een bon of coupon op het kassabon, dan houdt Kapi de artikelen op volle prijs en de bon apart: kies of je hem boekt als korting of als terugbetaling.",
+"news.1130":"Kortingsbonnen: staat er een bon of coupon op het kassabon, dan blijven de artikelen op volle prijs en is de bon een aparte regel, te boeken als korting op uitgaven of als terugbetaling. Lange kassabonnen in meerdere foto's worden beter gelezen."}

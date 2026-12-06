@@ -608,4 +608,13 @@
 "mochi.never":"다시 묻지 않기",
 "mochi.neverToast":"알겠어요, 다시 묻지 않을게요. “더보기”에서 다시 켤 수 있어요.",
 "mochi.sent":"Mochi Spesa로 보냈어요 🍡 (상품 수: {n})",
-"mochi.prices":"가격을 입력하고 저장하세요 💰"}
+"mochi.prices":"가격을 입력하고 저장하세요 💰",
+"s.coupon":"할인 쿠폰",
+"s.couponHint":"상품권, 쿠폰, 매장 크레딧",
+"s.couponAs":"쿠폰 기록 방식",
+"s.couponDisc":"지출에서 할인",
+"s.couponRefund":"환불(수입)",
+"s.couponLine":"할인 쿠폰",
+"tour.coupon.t":"할인 쿠폰",
+"tour.coupon.p":"영수증에 쿠폰이 있으면 Kapi가 품목은 정가로, 쿠폰은 따로 둡니다. 할인으로 기록할지 환불로 기록할지 골라 주세요.",
+"news.1130":"할인 쿠폰: 영수증에 쿠폰이 있으면 품목은 정가로 유지되고 쿠폰은 별도 줄로 표시되어 지출 할인 또는 환불로 기록할 수 있어요. 여러 장으로 찍은 긴 영수증도 더 잘 읽어요."}

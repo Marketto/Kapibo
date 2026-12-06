@@ -608,4 +608,13 @@
 "mochi.never":"Ära enam küsi",
 "mochi.neverToast":"Okei, ei küsi enam. Saad selle uuesti sisse lülitada: Veel.",
 "mochi.sent":"Saadetud Mochi Spesale 🍡 (tooteid: {n})",
-"mochi.prices":"Sisesta hinnad ja salvesta 💰"}
+"mochi.prices":"Sisesta hinnad ja salvesta 💰",
+"s.coupon":"Allahindluskupong",
+"s.couponHint":"kupongid, vautšerid, poekrediit",
+"s.couponAs":"Salvesta kupong kui",
+"s.couponDisc":"Allahindlus kuludele",
+"s.couponRefund":"Tagasimakse (tulu)",
+"s.couponLine":"Allahindluskupong",
+"tour.coupon.t":"Allahindluskupongid",
+"tour.coupon.p":"Kui tšekil on kupong, jätab Kapi kaubad täishinda ja kupongi eraldi: vali, kas salvestada see allahindlusena või tagasimaksena.",
+"news.1130":"Allahindluskupongid: kui tšekil on kupong, jäävad kaubad täishinda ja kupong on eraldi rida, mille saab salvestada kulude allahindlusena või tagasimaksena. Pikad tšekid mitmel fotol loetakse paremini."}

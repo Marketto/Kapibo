@@ -608,4 +608,13 @@
 "mochi.never":"Daugiau neklausti",
 "mochi.neverToast":"Gerai, daugiau neklausiu. Vėl įjungti gali skiltyje „Daugiau“.",
 "mochi.sent":"Išsiųsta į Mochi Spesa 🍡 (produktų: {n})",
-"mochi.prices":"Įrašyk kainas ir išsaugok 💰"}
+"mochi.prices":"Įrašyk kainas ir išsaugok 💰",
+"s.coupon":"Nuolaidos kuponas",
+"s.couponHint":"kuponai, dovanų čekiai, parduotuvės kreditas",
+"s.couponAs":"Įrašyti kuponą kaip",
+"s.couponDisc":"Nuolaida išlaidoms",
+"s.couponRefund":"Grąžinimas (pajamos)",
+"s.couponLine":"Nuolaidos kuponas",
+"tour.coupon.t":"Nuolaidos kuponai",
+"tour.coupon.p":"Jei čekyje yra kuponas, Kapi palieka prekes visa kaina, o kuponą atskirai: pasirink, ar įrašyti jį kaip nuolaidą, ar kaip grąžinimą.",
+"news.1130":"Nuolaidos kuponai: jei čekyje yra kuponas, prekės lieka visa kaina, o kuponas yra atskira eilutė, įrašoma kaip išlaidų nuolaida arba grąžinimas. Ilgi čekiai keliose nuotraukose skaitomi geriau."}

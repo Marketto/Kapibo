@@ -608,4 +608,13 @@
 "mochi.never":"Ne plus demander",
 "mochi.neverToast":"D'accord, je ne demande plus. Tu peux le réactiver dans « Plus ».",
 "mochi.sent":"Envoyé à Mochi Spesa 🍡 (produits : {n})",
-"mochi.prices":"Saisis les prix et enregistre 💰"}
+"mochi.prices":"Saisis les prix et enregistre 💰",
+"s.coupon":"Bon de réduction",
+"s.couponHint":"bons, coupons, avoir magasin",
+"s.couponAs":"Enregistrer le bon comme",
+"s.couponDisc":"Remise sur les dépenses",
+"s.couponRefund":"Remboursement (revenu)",
+"s.couponLine":"Bon de réduction",
+"tour.coupon.t":"Bons de réduction",
+"tour.coupon.p":"Si le ticket a un bon ou un coupon, Kapi garde les articles au prix plein et le bon à part : choisis de l'enregistrer comme remise ou comme remboursement.",
+"news.1130":"Bons de réduction : si le ticket a un bon ou un coupon, les articles restent au prix plein et le bon est une ligne à part, à enregistrer comme remise sur les dépenses ou comme remboursement. Les longs tickets en plusieurs photos sont mieux lus."}

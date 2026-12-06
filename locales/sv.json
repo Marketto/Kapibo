@@ -608,4 +608,13 @@
 "mochi.never":"Fråga inte igen",
 "mochi.neverToast":"Okej, jag frågar inte igen. Du kan slå på det igen under Mer.",
 "mochi.sent":"Skickat till Mochi Spesa 🍡 (varor: {n})",
-"mochi.prices":"Skriv in priserna och spara 💰"}
+"mochi.prices":"Skriv in priserna och spara 💰",
+"s.coupon":"Rabattkupong",
+"s.couponHint":"presentkort, kuponger, butikskredit",
+"s.couponAs":"Bokför kupongen som",
+"s.couponDisc":"Rabatt på utgifter",
+"s.couponRefund":"Återbetalning (inkomst)",
+"s.couponLine":"Rabattkupong",
+"tour.coupon.t":"Rabattkuponger",
+"tour.coupon.p":"Har kvittot en kupong behåller Kapi varorna till fullt pris och kupongen för sig: välj om den ska bokföras som rabatt eller återbetalning.",
+"news.1130":"Rabattkuponger: har kvittot en kupong blir varorna kvar till fullt pris och kupongen en egen rad, som bokförs som rabatt på utgifter eller återbetalning. Långa kvitton på flera bilder läses bättre."}

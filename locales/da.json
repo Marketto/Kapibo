@@ -608,4 +608,13 @@
 "mochi.never":"Spørg ikke igen",
 "mochi.neverToast":"Okay, jeg spørger ikke igen. Du kan slå det til igen under Mere.",
 "mochi.sent":"Sendt til Mochi Spesa 🍡 (varer: {n})",
-"mochi.prices":"Skriv priserne og gem 💰"}
+"mochi.prices":"Skriv priserne og gem 💰",
+"s.coupon":"Rabatkupon",
+"s.couponHint":"gavekort, kuponer, butikskredit",
+"s.couponAs":"Registrér kuponen som",
+"s.couponDisc":"Rabat på udgifter",
+"s.couponRefund":"Refusion (indtægt)",
+"s.couponLine":"Rabatkupon",
+"tour.coupon.t":"Rabatkuponer",
+"tour.coupon.p":"Hvis kvitteringen har en kupon, beholder Kapi varerne til fuld pris og kuponen for sig: vælg, om den skal registreres som rabat eller refusion.",
+"news.1130":"Rabatkuponer: hvis kvitteringen har en kupon, bliver varerne til fuld pris, og kuponen er en separat linje, der kan registreres som rabat på udgifter eller som refusion. Lange kvitteringer i flere fotos læses bedre."}

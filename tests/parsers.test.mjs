@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { findChain, fillDiscounts, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
+import { findChain, fillDiscounts, splitCoupon, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -321,4 +321,22 @@ test("sconti persi con la stessa percentuale delle altre voci: si aggiungono se 
   assert.deepEqual(r.items.map(i => i.amount), [19, 9.5, 9.5, 9.5, 2.85]);
   const same = { total: 40, sum: 51.5, items: [{ name: "A", amount: 19, discount: 1 }, { name: "B", amount: 9.5, discount: 0.5 }, { name: "C", amount: 10 }] };
   assert.equal(fillDiscounts(same), same);
+});
+
+test("buono sconto a parte: voci a prezzo pieno, il buono è la differenza col totale pagato", () => {
+  const r = splitCoupon({ coupon: true, total: 31.5, items: [
+    { name: "Maglia Prova", amount: 19, discount: 1, coupon: 1 }, { name: "Calze Prova", amount: 10 }, { name: "Busta Prova", amount: 3 }] });
+  assert.deepEqual(r.items.map(i => i.amount), [20, 10, 3]);
+  assert.equal(r.couponAmt, 1.5);
+  const noC = { total: 30, items: [{ name: "A", amount: 19, discount: 1 }] };
+  assert.equal(splitCoupon(noC), noC);
+  assert.equal(parseReceipt("NEGOZIO\nVia Test 1\n00100 Roma\nDESCRIZIONE\nMAGLIA 10,00\nPagato con buoni pasto 8,00\nTOTALE 10,00").coupon, undefined);
+});
+
+test("codice a barre: stesso prodotto tra due foto anche col nome illeggibile, e il nome si ripara", () => {
+  const a = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo",
+    "MAGLIA PROVA", "8051553922365", "1,0 X 10,00", "1x 10,00", "CREMA MANI PROVA", "8051553000002", "1,0 X 5,00", "1x 5,00"].join("\n"));
+  const b = parseReceipt(["Cxr Nq0002 Si", "1,0 X 5,00", "1x 5,00", "CALZE PROVA", "8051553828612", "1,0 X 8,00", "1x 8,00", "TOTALE 23,00"].join("\n"));
+  const j = joinReceipts(a, b);
+  assert.deepEqual(j.items.map(i => [i.name, i.amount]), [["Maglia Prova", 10], ["Crema Mani Prova", 5], ["Calze Prova", 8]]);
 });

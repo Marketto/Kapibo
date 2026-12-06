@@ -608,4 +608,13 @@
 "mochi.never":"Net méi froen",
 "mochi.neverToast":"Okay, ech froe net méi. Du kanns et ënner „Méi“ erëm uschalten.",
 "mochi.sent":"U Mochi Spesa geschéckt 🍡 (Produkter: {n})",
-"mochi.prices":"Tipp d'Präisser an späicher 💰"}
+"mochi.prices":"Tipp d'Präisser an späicher 💰",
+"s.coupon":"Rabattgutschäin",
+"s.couponHint":"Gutschäiner, Coupons, Gudderen am Geschäft",
+"s.couponAs":"Gutschäin erfaassen als",
+"s.couponDisc":"Rabatt op Ausgaben",
+"s.couponRefund":"Rembourséierung (Akommes)",
+"s.couponLine":"Rabattgutschäin",
+"tour.coupon.t":"Rabattgutschäiner",
+"tour.coupon.p":"Huet de Bon e Gutschäin oder Coupon, léisst Kapi d'Artikelen zum vollen Präis an de Gutschäin getrennt: wiel, ob en als Rabatt oder als Rembourséierung erfaasst gëtt.",
+"news.1130":"Rabattgutschäiner: huet de Bon e Gutschäin oder Coupon, bleiwen d'Artikelen zum vollen Präis an de Gutschäin ass eng eege Zeil, als Rabatt op Ausgaben oder als Rembourséierung ze erfaassen. Laang Bonge a méi Fotoen ginn besser gelies."}

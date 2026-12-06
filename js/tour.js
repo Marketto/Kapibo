@@ -27,6 +27,7 @@ export const STEPS = [
   { id: "rec", v: "1.12.0", tab: "month", sel: 'main [data-act="moreAdd"]' },
   { id: "bal", v: "1.11.0", tab: "month", sel: 'main [data-act="moreAdd"]' },
   { id: "gap", v: "1.10.0", tab: "usage", sel: 'main [data-act="reading"]' },
+  { id: "coupon", v: "1.13.0", tab: "scan", sel: "main .kinds" },
   { id: "parts", v: "1.9.0", tab: "scan", sel: "main .kinds" },
   { id: "yoy", v: "1.4.0", tab: "stats", sel: "#yoy" },
   { id: "end", v: "1.0.0" },

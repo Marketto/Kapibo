@@ -608,4 +608,13 @@
 "mochi.never":"Bir daha sorma",
 "mochi.neverToast":"Tamam, bir daha sormayacağım. “Diğer” bölümünden tekrar açabilirsin.",
 "mochi.sent":"Mochi Spesa'ya gönderildi 🍡 (ürün: {n})",
-"mochi.prices":"Fiyatları yaz ve kaydet 💰"}
+"mochi.prices":"Fiyatları yaz ve kaydet 💰",
+"s.coupon":"İndirim kuponu",
+"s.couponHint":"çekler, kuponlar, mağaza kredisi",
+"s.couponAs":"Kuponu şöyle kaydet",
+"s.couponDisc":"Giderlerde indirim",
+"s.couponRefund":"İade (gelir)",
+"s.couponLine":"İndirim kuponu",
+"tour.coupon.t":"İndirim kuponları",
+"tour.coupon.p":"Fişte bir kupon varsa Kapi ürünleri tam fiyatla, kuponu ayrı tutar: indirim mi iade mi olarak kaydedeceğini seç.",
+"news.1130":"İndirim kuponları: fişte bir kupon varsa ürünler tam fiyatta kalır, kupon ayrı bir satır olur ve giderlerde indirim ya da iade olarak kaydedilir. Birkaç fotoğraftaki uzun fişler daha iyi okunuyor."}

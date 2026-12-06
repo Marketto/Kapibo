@@ -608,4 +608,13 @@
 "mochi.never":"Ne kérdezz többet",
 "mochi.neverToast":"Rendben, nem kérdezek többet. A(z) „Továbbiak” menüben újra bekapcsolhatod.",
 "mochi.sent":"Elküldve a Mochi Spesának 🍡 (termékek: {n})",
-"mochi.prices":"Írd be az árakat és mentsd 💰"}
+"mochi.prices":"Írd be az árakat és mentsd 💰",
+"s.coupon":"Kedvezményes utalvány",
+"s.couponHint":"utalványok, kuponok, bolti jóváírás",
+"s.couponAs":"Az utalvány rögzítése mint",
+"s.couponDisc":"Kedvezmény a kiadásokból",
+"s.couponRefund":"Visszatérítés (bevétel)",
+"s.couponLine":"Kedvezményes utalvány",
+"tour.coupon.t":"Kedvezményes utalványok",
+"tour.coupon.p":"Ha a nyugtán utalvány vagy kupon van, Kapi a tételeket teljes áron hagyja, az utalványt külön: válaszd ki, kedvezményként vagy visszatérítésként rögzíted.",
+"news.1130":"Kedvezményes utalványok: ha a nyugtán utalvány vagy kupon van, a tételek teljes áron maradnak, az utalvány külön sor, amelyet kiadási kedvezményként vagy visszatérítésként rögzíthetsz. A több fotós hosszú nyugták jobban olvashatók."}

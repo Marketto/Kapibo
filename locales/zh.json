@@ -608,4 +608,13 @@
 "mochi.never":"不再询问",
 "mochi.neverToast":"好的，我不会再问了。你可以在「更多」里重新打开。",
 "mochi.sent":"已发送到 Mochi Spesa 🍡（商品数：{n}）",
-"mochi.prices":"输入价格并保存 💰"}
+"mochi.prices":"输入价格并保存 💰",
+"s.coupon":"折扣券",
+"s.couponHint":"代金券、优惠券、店铺积分",
+"s.couponAs":"将此券记为",
+"s.couponDisc":"支出折扣",
+"s.couponRefund":"退款(收入)",
+"s.couponLine":"折扣券",
+"tour.coupon.t":"折扣券",
+"tour.coupon.p":"如果小票上有券或优惠券,Kapi 会让商品保持原价,券单独列出:你可以选择记为折扣或退款。",
+"news.1130":"折扣券:小票上有券或优惠券时,商品保持原价,券单独成行,可记为支出折扣或退款。分多张照片拍摄的长小票也读得更准了。"}

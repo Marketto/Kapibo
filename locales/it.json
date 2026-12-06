@@ -608,4 +608,13 @@
 "mochi.never":"Non chiedermelo più",
 "mochi.neverToast":"Va bene, non te lo chiedo più. Puoi riattivarlo in Altro.",
 "mochi.sent":"Mandato a Mochi Spesa 🍡 (prodotti: {n})",
-"mochi.prices":"Scrivi i prezzi e salva 💰"}
+"mochi.prices":"Scrivi i prezzi e salva 💰",
+"s.coupon":"Buono sconto",
+"s.couponHint":"buoni, coupon, «Ricicliamo»",
+"s.couponAs":"Registra il buono come",
+"s.couponDisc":"Sconto sulle spese",
+"s.couponRefund":"Rimborso (entrata)",
+"s.couponLine":"Buono sconto",
+"tour.coupon.t":"Buoni sconto",
+"tour.coupon.p":"Se lo scontrino ha un buono o un coupon, Kapi tiene le voci a prezzo pieno e il buono a parte: scegli se registrarlo come sconto o come rimborso.",
+"news.1130":"Buoni sconto: se lo scontrino ha un buono (per esempio «Ricicliamo» di OVS) o un coupon, le voci restano a prezzo pieno e il buono è una riga a parte, da registrare come sconto sulle spese o come rimborso. Scontrini lunghi in più foto letti meglio."}

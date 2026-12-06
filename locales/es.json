@@ -608,4 +608,13 @@
 "mochi.never":"No volver a preguntar",
 "mochi.neverToast":"Vale, no volveré a preguntar. Puedes reactivarlo en Más.",
 "mochi.sent":"Enviado a Mochi Spesa 🍡 (productos: {n})",
-"mochi.prices":"Escribe los precios y guarda 💰"}
+"mochi.prices":"Escribe los precios y guarda 💰",
+"s.coupon":"Vale descuento",
+"s.couponHint":"vales, cupones, saldo de tienda",
+"s.couponAs":"Registrar el vale como",
+"s.couponDisc":"Descuento en gastos",
+"s.couponRefund":"Reembolso (ingreso)",
+"s.couponLine":"Vale descuento",
+"tour.coupon.t":"Vales descuento",
+"tour.coupon.p":"Si el ticket tiene un vale o cupón, Kapi mantiene los artículos a precio completo y el vale aparte: elige si registrarlo como descuento o como reembolso.",
+"news.1130":"Vales descuento: si el ticket tiene un vale o cupón, los artículos quedan a precio completo y el vale es una línea aparte, que se registra como descuento en gastos o como reembolso. Los tickets largos en varias fotos se leen mejor."}

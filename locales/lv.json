@@ -608,4 +608,13 @@
 "mochi.never":"Vairs nejautāt",
 "mochi.neverToast":"Labi, vairs nejautāšu. Ieslēgt atkal vari sadaļā “Vēl”.",
 "mochi.sent":"Nosūtīts uz Mochi Spesa 🍡 (produktu: {n})",
-"mochi.prices":"Ieraksti cenas un saglabā 💰"}
+"mochi.prices":"Ieraksti cenas un saglabā 💰",
+"s.coupon":"Atlaides kupons",
+"s.couponHint":"kuponi, dāvanu kartes, veikala kredīts",
+"s.couponAs":"Ierakstīt kuponu kā",
+"s.couponDisc":"Atlaide izdevumiem",
+"s.couponRefund":"Atmaksa (ienākumi)",
+"s.couponLine":"Atlaides kupons",
+"tour.coupon.t":"Atlaides kuponi",
+"tour.coupon.p":"Ja čekā ir kupons, Kapi atstāj preces pilnā cenā, bet kuponu atsevišķi: izvēlies, vai to ierakstīt kā atlaidi vai kā atmaksu.",
+"news.1130":"Atlaides kuponi: ja čekā ir kupons, preces paliek pilnā cenā, bet kupons ir atsevišķa rinda, ko ieraksta kā izdevumu atlaidi vai atmaksu. Gari čeki vairākos foto tiek lasīti labāk."}

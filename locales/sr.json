@@ -608,4 +608,13 @@
 "mochi.never":"Не питај више",
 "mochi.neverToast":"У реду, више нећу питати. Можеш поново да укључиш у „Више“.",
 "mochi.sent":"Послато у Mochi Spesa 🍡 (производа: {n})",
-"mochi.prices":"Упиши цене и сачувај 💰"}
+"mochi.prices":"Упиши цене и сачувај 💰",
+"s.coupon":"Bon za popust",
+"s.couponHint":"bonovi, kuponi, kredit u prodavnici",
+"s.couponAs":"Evidentiraj bon kao",
+"s.couponDisc":"Popust na troškove",
+"s.couponRefund":"Povraćaj (prihod)",
+"s.couponLine":"Bon za popust",
+"tour.coupon.t":"Bonovi za popust",
+"tour.coupon.p":"Ako račun ima bon ili kupon, Kapi zadržava stavke po punoj ceni, a bon posebno: izaberi da li ćeš ga evidentirati kao popust ili povraćaj.",
+"news.1130":"Bonovi za popust: ako račun ima bon ili kupon, stavke ostaju po punoj ceni, a bon je zasebna linija, koja se evidentira kao popust na troškove ili povraćaj. Dugi računi na više fotografija čitaju se bolje."}

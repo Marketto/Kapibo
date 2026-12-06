@@ -608,4 +608,13 @@
 "mochi.never":"No ho tornis a preguntar",
 "mochi.neverToast":"D'acord, no ho tornaré a preguntar. Ho pots reactivar a Més.",
 "mochi.sent":"Enviat a Mochi Spesa 🍡 (productes: {n})",
-"mochi.prices":"Escriu els preus i desa 💰"}
+"mochi.prices":"Escriu els preus i desa 💰",
+"s.coupon":"Val de descompte",
+"s.couponHint":"vals, cupons, crèdit de botiga",
+"s.couponAs":"Registra el val com a",
+"s.couponDisc":"Descompte a les despeses",
+"s.couponRefund":"Reemborsament (ingrés)",
+"s.couponLine":"Val de descompte",
+"tour.coupon.t":"Vals de descompte",
+"tour.coupon.p":"Si el tiquet té un val o un cupó, Kapi manté els articles a preu complet i el val a part: tria si registrar-lo com a descompte o com a reemborsament.",
+"news.1130":"Vals de descompte: si el tiquet té un val o un cupó, els articles es queden a preu complet i el val és una línia a part, que es registra com a descompte a les despeses o com a reemborsament. Els tiquets llargs en diverses fotos es llegeixen millor."}

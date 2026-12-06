@@ -608,4 +608,13 @@
 "mochi.never":"Mos pyet më",
 "mochi.neverToast":"Në rregull, nuk do të pyes më. Mund ta aktivizosh përsëri te “Më shumë”.",
 "mochi.sent":"U dërgua te Mochi Spesa 🍡 (produkte: {n})",
-"mochi.prices":"Shkruaj çmimet dhe ruaj 💰"}
+"mochi.prices":"Shkruaj çmimet dhe ruaj 💰",
+"s.coupon":"Kupon zbritjeje",
+"s.couponHint":"kupona, vauçerë, kredi dyqani",
+"s.couponAs":"Regjistro kuponin si",
+"s.couponDisc":"Zbritje në shpenzime",
+"s.couponRefund":"Rimbursim (e ardhur)",
+"s.couponLine":"Kupon zbritjeje",
+"tour.coupon.t":"Kupona zbritjeje",
+"tour.coupon.p":"Nëse fatura ka kupon, Kapi i mban artikujt me çmim të plotë dhe kuponin veçmas: zgjidh nëse e regjistron si zbritje apo rimbursim.",
+"news.1130":"Kupona zbritjeje: nëse fatura ka kupon, artikujt mbeten me çmim të plotë dhe kuponi është rresht më vete, për t'u regjistruar si zbritje në shpenzime ose rimbursim. Faturat e gjata në disa foto lexohen më mirë."}

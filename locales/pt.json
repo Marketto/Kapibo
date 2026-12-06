@@ -608,4 +608,13 @@
 "mochi.never":"Não perguntar mais",
 "mochi.neverToast":"Está bem, não pergunto mais. Podes voltar a ativar em Mais.",
 "mochi.sent":"Enviado ao Mochi Spesa 🍡 (produtos: {n})",
-"mochi.prices":"Escreve os preços e guarda 💰"}
+"mochi.prices":"Escreve os preços e guarda 💰",
+"s.coupon":"Vale de desconto",
+"s.couponHint":"vales, cupões, crédito da loja",
+"s.couponAs":"Registar o vale como",
+"s.couponDisc":"Desconto nas despesas",
+"s.couponRefund":"Reembolso (receita)",
+"s.couponLine":"Vale de desconto",
+"tour.coupon.t":"Vales de desconto",
+"tour.coupon.p":"Se o talão tiver um vale ou cupão, a Kapi mantém os artigos a preço total e o vale à parte: escolhe se o registas como desconto ou reembolso.",
+"news.1130":"Vales de desconto: se o talão tiver um vale ou cupão, os artigos ficam a preço total e o vale é uma linha à parte, a registar como desconto nas despesas ou reembolso. Talões longos em várias fotos são lidos melhor."}

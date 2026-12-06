@@ -608,4 +608,13 @@
 "mochi.never":"Älä kysy enää",
 "mochi.neverToast":"Selvä, en kysy enää. Voit ottaa sen takaisin käyttöön kohdassa Lisää.",
 "mochi.sent":"Lähetetty Mochi Spesalle 🍡 (tuotteita: {n})",
-"mochi.prices":"Kirjoita hinnat ja tallenna 💰"}
+"mochi.prices":"Kirjoita hinnat ja tallenna 💰",
+"s.coupon":"Alennuskuponki",
+"s.couponHint":"lahjakortit, kupongit, kaupan hyvitys",
+"s.couponAs":"Kirjaa kuponki tyypillä",
+"s.couponDisc":"Alennus menoista",
+"s.couponRefund":"Hyvitys (tulo)",
+"s.couponLine":"Alennuskuponki",
+"tour.coupon.t":"Alennuskupongit",
+"tour.coupon.p":"Jos kuitissa on kuponki, Kapi pitää tuotteet täyteen hintaan ja kupongin erillään: valitse, kirjataanko se alennuksena vai hyvityksenä.",
+"news.1130":"Alennuskupongit: jos kuitissa on kuponki, tuotteet pysyvät täyteen hintaan ja kuponki on oma rivinsä, joka kirjataan menojen alennuksena tai hyvityksenä. Useamman kuvan pitkät kuitit luetaan paremmin."}

@@ -608,4 +608,13 @@
 "mochi.never":"Už sa nepýtať",
 "mochi.neverToast":"Dobre, už sa nebudem pýtať. Znova zapnúť môžeš v „Ďalšie“.",
 "mochi.sent":"Odoslané do Mochi Spesa 🍡 (produktov: {n})",
-"mochi.prices":"Napíš ceny a ulož 💰"}
+"mochi.prices":"Napíš ceny a ulož 💰",
+"s.coupon":"Zľavový poukaz",
+"s.couponHint":"poukazy, kupóny, kredit v obchode",
+"s.couponAs":"Zapísať poukaz ako",
+"s.couponDisc":"Zľava z výdavkov",
+"s.couponRefund":"Vrátenie (príjem)",
+"s.couponLine":"Zľavový poukaz",
+"tour.coupon.t":"Zľavové poukazy",
+"tour.coupon.p":"Ak má účtenka poukaz alebo kupón, Kapi nechá položky v plnej cene a poukaz osobitne: vyber, či ho zapísať ako zľavu, alebo ako vrátenie.",
+"news.1130":"Zľavové poukazy: ak má účtenka poukaz alebo kupón, položky zostanú v plnej cene a poukaz je samostatný riadok, ktorý sa zapíše ako zľava z výdavkov alebo ako vrátenie. Dlhé účtenky z viacerých fotiek sa čítajú lepšie."}

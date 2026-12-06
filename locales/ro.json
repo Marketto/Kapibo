@@ -608,4 +608,13 @@
 "mochi.never":"Nu mai întreba",
 "mochi.neverToast":"Bine, nu mai întreb. Îl poți reactiva din „Mai mult”.",
 "mochi.sent":"Trimis la Mochi Spesa 🍡 (produse: {n})",
-"mochi.prices":"Scrie prețurile și salvează 💰"}
+"mochi.prices":"Scrie prețurile și salvează 💰",
+"s.coupon":"Voucher de reducere",
+"s.couponHint":"vouchere, cupoane, credit în magazin",
+"s.couponAs":"Înregistrează voucherul ca",
+"s.couponDisc":"Reducere la cheltuieli",
+"s.couponRefund":"Rambursare (venit)",
+"s.couponLine":"Voucher de reducere",
+"tour.coupon.t":"Vouchere de reducere",
+"tour.coupon.p":"Dacă bonul are un voucher sau cupon, Kapi păstrează articolele la prețul întreg și voucherul separat: alege dacă îl înregistrezi ca reducere sau rambursare.",
+"news.1130":"Vouchere de reducere: dacă bonul are un voucher sau cupon, articolele rămân la prețul întreg, iar voucherul e o linie separată, de înregistrat ca reducere la cheltuieli sau rambursare. Bonurile lungi în mai multe fotografii sunt citite mai bine."}

@@ -608,4 +608,13 @@
 "mochi.never":"Nie pytaj więcej",
 "mochi.neverToast":"Dobrze, nie będę już pytać. Możesz to włączyć w „Więcej”.",
 "mochi.sent":"Wysłano do Mochi Spesa 🍡 (produkty: {n})",
-"mochi.prices":"Wpisz ceny i zapisz 💰"}
+"mochi.prices":"Wpisz ceny i zapisz 💰",
+"s.coupon":"Bon rabatowy",
+"s.couponHint":"bony, kupony, kredyt sklepowy",
+"s.couponAs":"Zapisz bon jako",
+"s.couponDisc":"Zniżka od wydatków",
+"s.couponRefund":"Zwrot (przychód)",
+"s.couponLine":"Bon rabatowy",
+"tour.coupon.t":"Bony rabatowe",
+"tour.coupon.p":"Jeśli paragon ma bon lub kupon, Kapi zostawia pozycje w pełnej cenie, a bon osobno: wybierz, czy zapisać go jako zniżkę, czy zwrot.",
+"news.1130":"Bony rabatowe: jeśli paragon ma bon lub kupon, pozycje zostają w pełnej cenie, a bon jest osobną linią, zapisywaną jako zniżka od wydatków lub zwrot. Długie paragony na kilku zdjęciach są lepiej odczytywane."}
