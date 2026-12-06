@@ -617,4 +617,7 @@
 "s.couponLine":"Buono sconto",
 "tour.coupon.t":"Buoni sconto",
 "tour.coupon.p":"Se lo scontrino ha un buono o un coupon, Kapi tiene le voci a prezzo pieno e il buono a parte: scegli se registrarlo come sconto o come rimborso.",
-"news.1130":"Buoni sconto: se lo scontrino ha un buono (per esempio «Ricicliamo» di OVS) o un coupon, le voci restano a prezzo pieno e il buono è una riga a parte, da registrare come sconto sulle spese o come rimborso. Scontrini lunghi in più foto letti meglio."}
+"news.1130":"Buoni sconto: se lo scontrino ha un buono (per esempio «Ricicliamo» di OVS) o un coupon, le voci restano a prezzo pieno e il buono è una riga a parte, da registrare come sconto sulle spese o come rimborso. Scontrini lunghi in più foto letti meglio.",
+"s.gross":"Prezzi pieni",
+"s.grandTotal":"Totale complessivo",
+"s.onReceipt":"sullo scontrino {tot}"}

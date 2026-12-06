@@ -617,4 +617,7 @@
 "s.couponLine":"İndirim kuponu",
 "tour.coupon.t":"İndirim kuponları",
 "tour.coupon.p":"Fişte bir kupon varsa Kapi ürünleri tam fiyatla, kuponu ayrı tutar: indirim mi iade mi olarak kaydedeceğini seç.",
-"news.1130":"İndirim kuponları: fişte bir kupon varsa ürünler tam fiyatta kalır, kupon ayrı bir satır olur ve giderlerde indirim ya da iade olarak kaydedilir. Birkaç fotoğraftaki uzun fişler daha iyi okunuyor."}
+"news.1130":"İndirim kuponları: fişte bir kupon varsa ürünler tam fiyatta kalır, kupon ayrı bir satır olur ve giderlerde indirim ya da iade olarak kaydedilir. Birkaç fotoğraftaki uzun fişler daha iyi okunuyor.",
+"s.gross":"Tam fiyatlar",
+"s.grandTotal":"Genel toplam",
+"s.onReceipt":"fişte {tot}"}

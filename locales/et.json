@@ -617,4 +617,7 @@
 "s.couponLine":"Allahindluskupong",
 "tour.coupon.t":"Allahindluskupongid",
 "tour.coupon.p":"Kui tšekil on kupong, jätab Kapi kaubad täishinda ja kupongi eraldi: vali, kas salvestada see allahindlusena või tagasimaksena.",
-"news.1130":"Allahindluskupongid: kui tšekil on kupong, jäävad kaubad täishinda ja kupong on eraldi rida, mille saab salvestada kulude allahindlusena või tagasimaksena. Pikad tšekid mitmel fotol loetakse paremini."}
+"news.1130":"Allahindluskupongid: kui tšekil on kupong, jäävad kaubad täishinda ja kupong on eraldi rida, mille saab salvestada kulude allahindlusena või tagasimaksena. Pikad tšekid mitmel fotol loetakse paremini.",
+"s.gross":"Täishinnad",
+"s.grandTotal":"Kogusumma",
+"s.onReceipt":"tšekil {tot}"}

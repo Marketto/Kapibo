@@ -617,4 +617,7 @@
 "s.couponLine":"Vawċer ta' skont",
 "tour.coupon.t":"Vawċers ta' skont",
 "tour.coupon.p":"Jekk l-irċevuta jkollha vawċer jew kupun, Kapi żżomm l-oġġetti bil-prezz sħiħ u l-vawċer għalih: agħżel jekk tirreġistrahx bħala skont jew rifużjoni.",
-"news.1130":"Vawċers ta' skont: jekk l-irċevuta jkollha vawċer jew kupun, l-oġġetti jibqgħu bil-prezz sħiħ u l-vawċer ikun linja separata, biex tirreġistra bħala skont fuq in-nefqa jew rifużjoni. Irċevuti twal f'diversi ritratti jinqraw aħjar."}
+"news.1130":"Vawċers ta' skont: jekk l-irċevuta jkollha vawċer jew kupun, l-oġġetti jibqgħu bil-prezz sħiħ u l-vawċer ikun linja separata, biex tirreġistra bħala skont fuq in-nefqa jew rifużjoni. Irċevuti twal f'diversi ritratti jinqraw aħjar.",
+"s.gross":"Prezzijiet sħaħ",
+"s.grandTotal":"Total ġenerali",
+"s.onReceipt":"fuq l-irċevuta {tot}"}

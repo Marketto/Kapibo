@@ -617,4 +617,7 @@
 "s.couponLine":"Rabatkupon",
 "tour.coupon.t":"Rabatkuponer",
 "tour.coupon.p":"Hvis kvitteringen har en kupon, beholder Kapi varerne til fuld pris og kuponen for sig: vælg, om den skal registreres som rabat eller refusion.",
-"news.1130":"Rabatkuponer: hvis kvitteringen har en kupon, bliver varerne til fuld pris, og kuponen er en separat linje, der kan registreres som rabat på udgifter eller som refusion. Lange kvitteringer i flere fotos læses bedre."}
+"news.1130":"Rabatkuponer: hvis kvitteringen har en kupon, bliver varerne til fuld pris, og kuponen er en separat linje, der kan registreres som rabat på udgifter eller som refusion. Lange kvitteringer i flere fotos læses bedre.",
+"s.gross":"Fuld pris",
+"s.grandTotal":"Samlet total",
+"s.onReceipt":"på kvitteringen {tot}"}

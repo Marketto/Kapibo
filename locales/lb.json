@@ -617,4 +617,7 @@
 "s.couponLine":"Rabattgutschäin",
 "tour.coupon.t":"Rabattgutschäiner",
 "tour.coupon.p":"Huet de Bon e Gutschäin oder Coupon, léisst Kapi d'Artikelen zum vollen Präis an de Gutschäin getrennt: wiel, ob en als Rabatt oder als Rembourséierung erfaasst gëtt.",
-"news.1130":"Rabattgutschäiner: huet de Bon e Gutschäin oder Coupon, bleiwen d'Artikelen zum vollen Präis an de Gutschäin ass eng eege Zeil, als Rabatt op Ausgaben oder als Rembourséierung ze erfaassen. Laang Bonge a méi Fotoen ginn besser gelies."}
+"news.1130":"Rabattgutschäiner: huet de Bon e Gutschäin oder Coupon, bleiwen d'Artikelen zum vollen Präis an de Gutschäin ass eng eege Zeil, als Rabatt op Ausgaben oder als Rembourséierung ze erfaassen. Laang Bonge a méi Fotoen ginn besser gelies.",
+"s.gross":"Voll Präisser",
+"s.grandTotal":"Gesamtsumm",
+"s.onReceipt":"um Bong {tot}"}

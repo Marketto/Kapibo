@@ -415,3 +415,6 @@ dialog.sheet #dlgForm::before { content: ""; display: block; width: 44px; height
 .sheet-item + .sheet-item { border-top: 1px solid var(--c-line); }
 .sheet-item .ki { color: var(--c-pri); font-size: 1.35rem; }
 .sheet-item:active { background: var(--c-pri-soft); }
+
+/* totale complessivo nel riepilogo dello scontrino */
+.card p.big { font-size: 1.25rem; margin-top: .4rem; }

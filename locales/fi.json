@@ -617,4 +617,7 @@
 "s.couponLine":"Alennuskuponki",
 "tour.coupon.t":"Alennuskupongit",
 "tour.coupon.p":"Jos kuitissa on kuponki, Kapi pitää tuotteet täyteen hintaan ja kupongin erillään: valitse, kirjataanko se alennuksena vai hyvityksenä.",
-"news.1130":"Alennuskupongit: jos kuitissa on kuponki, tuotteet pysyvät täyteen hintaan ja kuponki on oma rivinsä, joka kirjataan menojen alennuksena tai hyvityksenä. Useamman kuvan pitkät kuitit luetaan paremmin."}
+"news.1130":"Alennuskupongit: jos kuitissa on kuponki, tuotteet pysyvät täyteen hintaan ja kuponki on oma rivinsä, joka kirjataan menojen alennuksena tai hyvityksenä. Useamman kuvan pitkät kuitit luetaan paremmin.",
+"s.gross":"Täydet hinnat",
+"s.grandTotal":"Kokonaissumma",
+"s.onReceipt":"kuitissa {tot}"}

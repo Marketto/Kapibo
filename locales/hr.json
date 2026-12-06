@@ -617,4 +617,7 @@
 "s.couponLine":"Bon za popust",
 "tour.coupon.t":"Bonovi za popust",
 "tour.coupon.p":"Ako račun ima bon ili kupon, Kapi zadržava stavke po punoj cijeni, a bon posebno: odaberi hoćeš li ga zabilježiti kao popust ili povrat.",
-"news.1130":"Bonovi za popust: ako račun ima bon ili kupon, stavke ostaju po punoj cijeni, a bon je zasebna linija, koja se bilježi kao popust na troškove ili povrat. Dugi računi na više fotografija čitaju se bolje."}
+"news.1130":"Bonovi za popust: ako račun ima bon ili kupon, stavke ostaju po punoj cijeni, a bon je zasebna linija, koja se bilježi kao popust na troškove ili povrat. Dugi računi na više fotografija čitaju se bolje.",
+"s.gross":"Pune cijene",
+"s.grandTotal":"Ukupno",
+"s.onReceipt":"na računu {tot}"}

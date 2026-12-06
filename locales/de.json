@@ -617,4 +617,7 @@
 "s.couponLine":"Rabattgutschein",
 "tour.coupon.t":"Rabattgutscheine",
 "tour.coupon.p":"Hat der Beleg einen Gutschein oder Coupon, lässt Kapi die Artikel zum vollen Preis und den Gutschein separat: Wähle, ob er als Rabatt oder als Erstattung erfasst wird.",
-"news.1130":"Rabattgutscheine: Hat der Beleg einen Gutschein oder Coupon, bleiben die Artikel zum vollen Preis und der Gutschein ist eine eigene Zeile, die als Rabatt auf Ausgaben oder als Erstattung erfasst wird. Lange Belege in mehreren Fotos werden besser gelesen."}
+"news.1130":"Rabattgutscheine: Hat der Beleg einen Gutschein oder Coupon, bleiben die Artikel zum vollen Preis und der Gutschein ist eine eigene Zeile, die als Rabatt auf Ausgaben oder als Erstattung erfasst wird. Lange Belege in mehreren Fotos werden besser gelesen.",
+"s.gross":"Volle Preise",
+"s.grandTotal":"Gesamtsumme",
+"s.onReceipt":"auf dem Beleg {tot}"}

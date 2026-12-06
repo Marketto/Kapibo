@@ -617,4 +617,7 @@
 "s.couponLine":"Vale desconto",
 "tour.coupon.t":"Vales desconto",
 "tour.coupon.p":"Se o tícket ten un vale ou cupón, Kapi mantén os artigos a prezo completo e o vale á parte: escolle se rexistralo como desconto ou como reembolso.",
-"news.1130":"Vales desconto: se o tícket ten un vale ou cupón, os artigos quedan a prezo completo e o vale é unha liña á parte, que se rexistra como desconto nos gastos ou como reembolso. Os tíckets longos en varias fotos lense mellor."}
+"news.1130":"Vales desconto: se o tícket ten un vale ou cupón, os artigos quedan a prezo completo e o vale é unha liña á parte, que se rexistra como desconto nos gastos ou como reembolso. Os tíckets longos en varias fotos lense mellor.",
+"s.gross":"Prezos completos",
+"s.grandTotal":"Total xeral",
+"s.onReceipt":"no tícket {tot}"}

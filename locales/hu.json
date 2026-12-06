@@ -617,4 +617,7 @@
 "s.couponLine":"Kedvezményes utalvány",
 "tour.coupon.t":"Kedvezményes utalványok",
 "tour.coupon.p":"Ha a nyugtán utalvány vagy kupon van, Kapi a tételeket teljes áron hagyja, az utalványt külön: válaszd ki, kedvezményként vagy visszatérítésként rögzíted.",
-"news.1130":"Kedvezményes utalványok: ha a nyugtán utalvány vagy kupon van, a tételek teljes áron maradnak, az utalvány külön sor, amelyet kiadási kedvezményként vagy visszatérítésként rögzíthetsz. A több fotós hosszú nyugták jobban olvashatók."}
+"news.1130":"Kedvezményes utalványok: ha a nyugtán utalvány vagy kupon van, a tételek teljes áron maradnak, az utalvány külön sor, amelyet kiadási kedvezményként vagy visszatérítésként rögzíthetsz. A több fotós hosszú nyugták jobban olvashatók.",
+"s.gross":"Teljes árak",
+"s.grandTotal":"Végösszeg",
+"s.onReceipt":"a nyugtán {tot}"}

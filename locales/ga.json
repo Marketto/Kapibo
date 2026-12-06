@@ -617,4 +617,7 @@
 "s.couponLine":"Dearbhán lascaine",
 "tour.coupon.t":"Dearbháin lascaine",
 "tour.coupon.p":"Má tá dearbhán nó cúpón ar an admháil, coinníonn Kapi na míreanna ar phraghas iomlán agus an dearbhán as féin: roghnaigh an taifeadfaidh tú mar lascaine nó mar aisíocaíocht é.",
-"news.1130":"Dearbháin lascaine: má tá dearbhán nó cúpón ar an admháil, fanann na míreanna ar phraghas iomlán agus is líne ar leith é an dearbhán, le taifeadadh mar lascaine ar chaiteachas nó mar aisíocaíocht. Léitear admhálacha fada i gcúpla grianghraf níos fearr."}
+"news.1130":"Dearbháin lascaine: má tá dearbhán nó cúpón ar an admháil, fanann na míreanna ar phraghas iomlán agus is líne ar leith é an dearbhán, le taifeadadh mar lascaine ar chaiteachas nó mar aisíocaíocht. Léitear admhálacha fada i gcúpla grianghraf níos fearr.",
+"s.gross":"Praghsanna iomlána",
+"s.grandTotal":"Iomlán mór",
+"s.onReceipt":"ar an admháil {tot}"}

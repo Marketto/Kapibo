@@ -617,4 +617,7 @@
 "s.couponLine":"Kupon zbritjeje",
 "tour.coupon.t":"Kupona zbritjeje",
 "tour.coupon.p":"Nëse fatura ka kupon, Kapi i mban artikujt me çmim të plotë dhe kuponin veçmas: zgjidh nëse e regjistron si zbritje apo rimbursim.",
-"news.1130":"Kupona zbritjeje: nëse fatura ka kupon, artikujt mbeten me çmim të plotë dhe kuponi është rresht më vete, për t'u regjistruar si zbritje në shpenzime ose rimbursim. Faturat e gjata në disa foto lexohen më mirë."}
+"news.1130":"Kupona zbritjeje: nëse fatura ka kupon, artikujt mbeten me çmim të plotë dhe kuponi është rresht më vete, për t'u regjistruar si zbritje në shpenzime ose rimbursim. Faturat e gjata në disa foto lexohen më mirë.",
+"s.gross":"Çmime të plota",
+"s.grandTotal":"Totali i përgjithshëm",
+"s.onReceipt":"në faturë {tot}"}

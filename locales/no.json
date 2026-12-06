@@ -617,4 +617,7 @@
 "s.couponLine":"Rabattkupong",
 "tour.coupon.t":"Rabattkuponger",
 "tour.coupon.p":"Har kvitteringen en kupong, beholder Kapi varene til full pris og kupongen for seg: velg om den skal registreres som rabatt eller refusjon.",
-"news.1130":"Rabattkuponger: har kvitteringen en kupong, blir varene til full pris og kupongen en egen linje, som registreres som rabatt på utgifter eller refusjon. Lange kvitteringer på flere bilder leses bedre."}
+"news.1130":"Rabattkuponger: har kvitteringen en kupong, blir varene til full pris og kupongen en egen linje, som registreres som rabatt på utgifter eller refusjon. Lange kvitteringer på flere bilder leses bedre.",
+"s.gross":"Full pris",
+"s.grandTotal":"Samlet total",
+"s.onReceipt":"på kvitteringen {tot}"}

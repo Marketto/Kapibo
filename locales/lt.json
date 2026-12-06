@@ -617,4 +617,7 @@
 "s.couponLine":"Nuolaidos kuponas",
 "tour.coupon.t":"Nuolaidos kuponai",
 "tour.coupon.p":"Jei čekyje yra kuponas, Kapi palieka prekes visa kaina, o kuponą atskirai: pasirink, ar įrašyti jį kaip nuolaidą, ar kaip grąžinimą.",
-"news.1130":"Nuolaidos kuponai: jei čekyje yra kuponas, prekės lieka visa kaina, o kuponas yra atskira eilutė, įrašoma kaip išlaidų nuolaida arba grąžinimas. Ilgi čekiai keliose nuotraukose skaitomi geriau."}
+"news.1130":"Nuolaidos kuponai: jei čekyje yra kuponas, prekės lieka visa kaina, o kuponas yra atskira eilutė, įrašoma kaip išlaidų nuolaida arba grąžinimas. Ilgi čekiai keliose nuotraukose skaitomi geriau.",
+"s.gross":"Visos kainos",
+"s.grandTotal":"Bendra suma",
+"s.onReceipt":"čekyje {tot}"}

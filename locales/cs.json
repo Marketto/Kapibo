@@ -617,4 +617,7 @@
 "s.couponLine":"Slevový poukaz",
 "tour.coupon.t":"Slevové poukazy",
 "tour.coupon.p":"Pokud má účtenka poukaz nebo kupón, Kapi nechá položky v plné ceně a poukaz zvlášť: vyber, zda ho zapsat jako slevu, nebo jako vrácení.",
-"news.1130":"Slevové poukazy: pokud má účtenka poukaz nebo kupón, položky zůstanou v plné ceně a poukaz je samostatný řádek, který se zapíše jako sleva z výdajů nebo jako vrácení. Dlouhé účtenky z více fotek se čtou lépe."}
+"news.1130":"Slevové poukazy: pokud má účtenka poukaz nebo kupón, položky zůstanou v plné ceně a poukaz je samostatný řádek, který se zapíše jako sleva z výdajů nebo jako vrácení. Dlouhé účtenky z více fotek se čtou lépe.",
+"s.gross":"Plné ceny",
+"s.grandTotal":"Celkem",
+"s.onReceipt":"na účtence {tot}"}

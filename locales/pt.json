@@ -617,4 +617,7 @@
 "s.couponLine":"Vale de desconto",
 "tour.coupon.t":"Vales de desconto",
 "tour.coupon.p":"Se o talão tiver um vale ou cupão, a Kapi mantém os artigos a preço total e o vale à parte: escolhe se o registas como desconto ou reembolso.",
-"news.1130":"Vales de desconto: se o talão tiver um vale ou cupão, os artigos ficam a preço total e o vale é uma linha à parte, a registar como desconto nas despesas ou reembolso. Talões longos em várias fotos são lidos melhor."}
+"news.1130":"Vales de desconto: se o talão tiver um vale ou cupão, os artigos ficam a preço total e o vale é uma linha à parte, a registar como desconto nas despesas ou reembolso. Talões longos em várias fotos são lidos melhor.",
+"s.gross":"Preços completos",
+"s.grandTotal":"Total geral",
+"s.onReceipt":"no talão {tot}"}

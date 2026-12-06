@@ -626,15 +626,8 @@ async function runScan(kind, file, tries, join = null) {
       // foglio unito con i conti che non tornano: si leggono anche le foto una per una (pagina di Schiaccia, più nitida
       // del foglio rimpicciolito) e si uniscono le voci; vince il risultato con la somma più vicina al totale
       if (!done && file.sheet && pieces?.length > 1) {
-        const { joinReceipts } = await import("./parsers/receipt.js"), pages = [], pj = [];
-        for (const f of pieces) { if (gen !== scanGen) return; pages.push(await Promise.race([ocr.page(f), new Promise(r => setTimeout(() => r(null), 90000))]) || await ocr.toCanvas(f, 2600)); }
-        for (const psm of ["6", "4"]) {
-          let acc = null;
-          for (const pgp of pages) { if (gen !== scanGen) return; const o = await ocr.recognize(ocr.variant(pgp, Math.min(2, Math.max(1, 1150 / pgp.width))), { lang: lng, onStatus, psm }); scanTick(); const r = parseReceipt(o.text); acc = acc ? joinReceipts(acc, r) : r; }
-          pj.push(acc);
-        }
-        const score = r => (r.total != null ? 1000 - Math.abs(r.sum - r.total) * 10 : 0) + r.items.length;
-        merged = [merged, mergeReceipts([...parsed, ...pj, ...pj]), mergeReceipts(pj)].sort((a, b) => score(b) - score(a))[0];
+        const pj = await readPieces(pieces, lng, onStatus, gen); if (!pj) return;
+        merged = [merged, mergeReceipts([...parsed, ...pj, ...pj]), mergeReceipts(pj)].sort((a, b) => rScore(b) - rScore(a))[0];
       }
       // i conti non tornano ancora: anche la foto preparata da Kapibo (se il foglio era stato trovato male)
       if (!file.sheet && (merged.total == null || Math.abs(merged.total - merged.sum) >= 0.02)) { const o = await ocr.recognize(file, { lang: lng, onStatus }); texts.push(o.text); vote(o); }
@@ -676,6 +669,12 @@ async function runScan(kind, file, tries, join = null) {
       const n0 = before.items.length;
       const { joinReceipts } = await import("./parsers/receipt.js");
       res = joinReceipts(before, res); added = res.items.length - n0;
+      // pezzi aggiunti uno alla volta e conti che non tornano: tutte le foto rilette una per una e unite (come per il foglio unito)
+      const allF = [...(join.files || (join.file ? [join.file] : [])), ...srcFiles].filter(f => f instanceof Blob);
+      if (allF.length > 1 && (res.total == null || Math.abs(res.total - res.sum) >= 0.02)) {
+        const { mergeReceipts } = await import("./parsers/receipt.js"), pj = await readPieces(allF, lng, onStatus, gen); if (!pj) return;
+        const alt = mergeReceipts(pj); if (alt && rScore(alt) > rScore(res)) { res = { ...alt, store: alt.store || res.store, date: alt.date || res.date }; added = res.items.length - n0; }
+      }
       text = join.text + "\n— — —\n" + text; parts = [...(join.parts || (join.url ? [join.url] : [])), ...parts];
       if (!res.store && pr.store) res.store = pr.store;
       res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
@@ -755,7 +754,8 @@ function reviewReceipt() {
     <label class="f">${ic("ticket")} ${t("s.vouchersPaid")}<input id="rVouch" inputmode="decimal" value="${r.vouchers ? fmtNum(r.vouchers, locale()) : ""}"></label>
     <label class="f">${ic("coin")} ${t("s.coupon")} <span class="hint">${t("s.couponHint")}</span><input id="rCoupon" inputmode="decimal" placeholder="0,00" value="${cp ? fmtNum(cp, locale()) : ""}"></label>
     ${cp ? `<div class="seg" role="group" aria-label="${esc(t("s.couponAs"))}">${["disc", "refund"].map(m => `<button type="button" class="chip" data-coupon="${m}" aria-pressed="${(r.couponAs || "disc") === m}">${t(m === "disc" ? "s.couponDisc" : "s.couponRefund")}</button>`).join("")}</div>` : ""}
-    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p><b>${t("s.selected", { n: on.length, sum: money(round2(sum - cp)) })}</b></p></div>
+    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${t("s.gross")} <b>${money(sum)}</b><br>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p><b>${t("s.selected", { n: on.length, sum: money(round2(sum - cp)) })}</b></p>
+    <p class="big">${t("s.grandTotal")} <b>${money(round2(sum - cp))}</b>${r.total != null ? (Math.abs(round2(sum - cp) - r.total) < 0.02 ? ` ${ic("check")}` : ` <span class="muted">(${t("s.onReceipt", { tot: money(r.total) })})</span>`) : ""}</p></div>
     <div class="btns"><button class="btn" id="rSave" ${on.length ? "" : "disabled"}>${ic("check")} ${t("s.addAll", { n: on.length })}</button></div></div>`;
 }
 const itemRow = it => `<div class="ritem ${it.on ? "" : "off"}" data-i="${it.i}">
@@ -820,6 +820,20 @@ function saveReceipt() {
   toast(t("s.saved", { n: Object.keys(g).length }));
   if (!r.fromMochi && bridge.installed("mochi")) setTimeout(() => sendToMochi(lines?.length ? lines : on, r, d), 1600);
 }
+
+// foto di uno scontrino lungo rilette una per una (pagina di Schiaccia, psm 6 e 4) e unite pezzo dopo pezzo
+async function readPieces(files, lng, onStatus, gen) {
+  const ocr = await import("./ocr.js"), { parseReceipt, joinReceipts } = await import("./parsers/receipt.js"), pages = [], pj = [];
+  for (const f of files) { if (gen !== scanGen) return null; pages.push(await Promise.race([ocr.page(f), new Promise(r => setTimeout(() => r(null), 90000))]) || await ocr.toCanvas(f, 2600)); }
+  for (const psm of ["6", "4"]) {
+    let acc = null;
+    for (const pgp of pages) { if (gen !== scanGen) return null; const o = await ocr.recognize(ocr.variant(pgp, Math.min(2, Math.max(1, 1150 / pgp.width))), { lang: lng, onStatus, psm }); scanTick(); const r = parseReceipt(o.text); acc = acc ? joinReceipts(acc, r) : r; }
+    pj.push(acc);
+  }
+  return pj;
+}
+// risultato migliore: somma più vicina al totale, poi più voci
+const rScore = r => (r.total != null ? 1000 - Math.abs(r.sum - r.total) * 10 : 0) + r.items.length;
 
 // ---------- Mochi Spesa (stesso dominio, nessun server) ----------
 // Preferenza per dispositivo: "ask" (chiedi ogni volta), "always", "never".

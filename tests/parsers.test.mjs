@@ -340,3 +340,16 @@ test("codice a barre: stesso prodotto tra due foto anche col nome illeggibile, e
   const j = joinReceipts(a, b);
   assert.deepEqual(j.items.map(i => [i.name, i.amount]), [["Maglia Prova", 10], ["Crema Mani Prova", 5], ["Calze Prova", 8]]);
 });
+
+test("totale con le cifre su righe a parte, a destra: vale l'importo solo ripetuto vicino a «Totale» e «Pagamento»", () => {
+  const r = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo",
+    "MAGLIA PROVA 20,00", "GONNA PROVA 10,00", "SCONTO -2,00", "TOTALE COMPLESSIVO", "0,00", "di cui IVA", "28,00", "Pagamento elettronico", "28,00", "Importo pagato"].join("\n"));
+  assert.equal(r.total, 28);
+});
+
+test("buono su ogni voce, totale non letto: la stessa percentuale vale anche dove lo sconto non si è letto", () => {
+  const r = splitCoupon({ coupon: true, couponLines: 3, total: null, items: [
+    { name: "Maglia Prova", amount: 19, discount: 1, coupon: 1 }, { name: "Gonna Prova", amount: 9.5, discount: 0.5, coupon: 1 }, { name: "Calze Prova", amount: 10 }] });
+  assert.deepEqual(r.items.map(i => i.amount), [20, 10, 10]);
+  assert.equal(r.couponAmt, 2);
+});

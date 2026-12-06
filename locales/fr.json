@@ -617,4 +617,7 @@
 "s.couponLine":"Bon de réduction",
 "tour.coupon.t":"Bons de réduction",
 "tour.coupon.p":"Si le ticket a un bon ou un coupon, Kapi garde les articles au prix plein et le bon à part : choisis de l'enregistrer comme remise ou comme remboursement.",
-"news.1130":"Bons de réduction : si le ticket a un bon ou un coupon, les articles restent au prix plein et le bon est une ligne à part, à enregistrer comme remise sur les dépenses ou comme remboursement. Les longs tickets en plusieurs photos sont mieux lus."}
+"news.1130":"Bons de réduction : si le ticket a un bon ou un coupon, les articles restent au prix plein et le bon est une ligne à part, à enregistrer comme remise sur les dépenses ou comme remboursement. Les longs tickets en plusieurs photos sont mieux lus.",
+"s.gross":"Prix pleins",
+"s.grandTotal":"Total général",
+"s.onReceipt":"sur le ticket {tot}"}

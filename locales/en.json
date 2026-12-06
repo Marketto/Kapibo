@@ -617,4 +617,7 @@
 "s.couponLine":"Discount voucher",
 "tour.coupon.t":"Discount vouchers",
 "tour.coupon.p":"If the receipt has a voucher or coupon, Kapi keeps the items at full price and the voucher apart: choose whether to record it as a discount or as a refund.",
-"news.1130":"Discount vouchers: if the receipt has a voucher or coupon, items stay at full price and the voucher is a separate line, to record as a discount on expenses or as a refund. Long receipts in several photos are read better."}
+"news.1130":"Discount vouchers: if the receipt has a voucher or coupon, items stay at full price and the voucher is a separate line, to record as a discount on expenses or as a refund. Long receipts in several photos are read better.",
+"s.gross":"Full prices",
+"s.grandTotal":"Grand total",
+"s.onReceipt":"on the receipt {tot}"}

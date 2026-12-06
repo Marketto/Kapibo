@@ -617,4 +617,7 @@
 "s.couponLine":"Bon rabatowy",
 "tour.coupon.t":"Bony rabatowe",
 "tour.coupon.p":"Jeśli paragon ma bon lub kupon, Kapi zostawia pozycje w pełnej cenie, a bon osobno: wybierz, czy zapisać go jako zniżkę, czy zwrot.",
-"news.1130":"Bony rabatowe: jeśli paragon ma bon lub kupon, pozycje zostają w pełnej cenie, a bon jest osobną linią, zapisywaną jako zniżka od wydatków lub zwrot. Długie paragony na kilku zdjęciach są lepiej odczytywane."}
+"news.1130":"Bony rabatowe: jeśli paragon ma bon lub kupon, pozycje zostają w pełnej cenie, a bon jest osobną linią, zapisywaną jako zniżka od wydatków lub zwrot. Długie paragony na kilku zdjęciach są lepiej odczytywane.",
+"s.gross":"Pełne ceny",
+"s.grandTotal":"Suma całkowita",
+"s.onReceipt":"na paragonie {tot}"}

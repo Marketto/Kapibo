@@ -617,4 +617,7 @@
 "s.couponLine":"Deskontu-bonua",
 "tour.coupon.t":"Deskontu-bonuak",
 "tour.coupon.p":"Txartelak bonu edo kupoi bat badu, Kapik artikuluak prezio osoan uzten ditu eta bonua bereizita: aukeratu deskontu gisa edo itzulketa gisa erregistratu.",
-"news.1130":"Deskontu-bonuak: txartelak bonu edo kupoi bat badu, artikuluak prezio osoan geratzen dira eta bonua lerro bereizia da, gastuen deskontu gisa edo itzulketa gisa erregistratzeko. Argazki askotako txartel luzeak hobeto irakurtzen dira."}
+"news.1130":"Deskontu-bonuak: txartelak bonu edo kupoi bat badu, artikuluak prezio osoan geratzen dira eta bonua lerro bereizia da, gastuen deskontu gisa edo itzulketa gisa erregistratzeko. Argazki askotako txartel luzeak hobeto irakurtzen dira.",
+"s.gross":"Prezio osoak",
+"s.grandTotal":"Guztira",
+"s.onReceipt":"txartelean {tot}"}

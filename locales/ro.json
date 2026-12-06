@@ -617,4 +617,7 @@
 "s.couponLine":"Voucher de reducere",
 "tour.coupon.t":"Vouchere de reducere",
 "tour.coupon.p":"Dacă bonul are un voucher sau cupon, Kapi păstrează articolele la prețul întreg și voucherul separat: alege dacă îl înregistrezi ca reducere sau rambursare.",
-"news.1130":"Vouchere de reducere: dacă bonul are un voucher sau cupon, articolele rămân la prețul întreg, iar voucherul e o linie separată, de înregistrat ca reducere la cheltuieli sau rambursare. Bonurile lungi în mai multe fotografii sunt citite mai bine."}
+"news.1130":"Vouchere de reducere: dacă bonul are un voucher sau cupon, articolele rămân la prețul întreg, iar voucherul e o linie separată, de înregistrat ca reducere la cheltuieli sau rambursare. Bonurile lungi în mai multe fotografii sunt citite mai bine.",
+"s.gross":"Prețuri întregi",
+"s.grandTotal":"Total general",
+"s.onReceipt":"pe bon {tot}"}
