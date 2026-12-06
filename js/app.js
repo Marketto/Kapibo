@@ -595,6 +595,7 @@ async function runScan(kind, file, tries, join = null) {
     // (telefono lento, poca memoria), si prosegue con la preparazione di Kapibo invece di aspettare per sempre
     const beat = setInterval(() => { if (gen !== scanGen || !scanState?.busy) return clearInterval(beat); scanTick(); scanState.pct = Math.min(19, (scanState.pct || 3) + 1); $("#scanBar")?.style.setProperty("--w", scanState.pct + "%"); }, 1500);
     // foglio già unito da Schiaccia (scontrino lungo): è già disteso, dritto e pulito, si legge così com'è
+    const pieces = file.sheet ? scanSrcs?.files : null;
     const pg = file.sheet ? await ocr.toCanvas(file, 8000) : file.type !== "application/pdf" && kind !== "meter" ? await Promise.race([ocr.page(file), new Promise(r => setTimeout(() => r(null), 90000))]) : null;
     clearInterval(beat);
     if (scanState && gen === scanGen) scanState.phase = "ocr";
@@ -619,10 +620,26 @@ async function runScan(kind, file, tries, join = null) {
       ];
       // foglio unito da Schiaccia: già pulito e alto migliaia di pixel, le letture ingrandite o ripreparate costano molto e non aggiungono
       if (file.sheet) steps.length = 3;
-      for (const st of steps) { if (gen !== scanGen) return; const ok = await st(); scanTick(); if (ok) break; }
+      let done = false;
+      for (const st of steps) { if (gen !== scanGen) return; const ok = await st(); scanTick(); if (ok) { done = true; break; } }
       if (gen !== scanGen) return;
+      // foglio unito con i conti che non tornano: si leggono anche le foto una per una (pagina di Schiaccia, più nitida
+      // del foglio rimpicciolito) e si uniscono le voci; vince il risultato con la somma più vicina al totale
+      if (!done && file.sheet && pieces?.length > 1) {
+        const { joinReceipts } = await import("./parsers/receipt.js"), pages = [], pj = [];
+        for (const f of pieces) { if (gen !== scanGen) return; pages.push(await Promise.race([ocr.page(f), new Promise(r => setTimeout(() => r(null), 90000))]) || await ocr.toCanvas(f, 2600)); }
+        for (const psm of ["6", "4"]) {
+          let acc = null;
+          for (const pgp of pages) { if (gen !== scanGen) return; const o = await ocr.recognize(ocr.variant(pgp, Math.min(2, Math.max(1, 1150 / pgp.width))), { lang: lng, onStatus, psm }); scanTick(); const r = parseReceipt(o.text); acc = acc ? joinReceipts(acc, r) : r; }
+          pj.push(acc);
+        }
+        const score = r => (r.total != null ? 1000 - Math.abs(r.sum - r.total) * 10 : 0) + r.items.length;
+        merged = [merged, mergeReceipts([...parsed, ...pj, ...pj]), mergeReceipts(pj)].sort((a, b) => score(b) - score(a))[0];
+      }
       // i conti non tornano ancora: anche la foto preparata da Kapibo (se il foglio era stato trovato male)
       if (!file.sheet && (merged.total == null || Math.abs(merged.total - merged.sum) >= 0.02)) { const o = await ocr.recognize(file, { lang: lng, onStatus }); texts.push(o.text); vote(o); }
+      // sconti persi con la stessa percentuale delle altre voci (OVS «Ricicliamo»)
+      const { fillDiscounts } = await import("./parsers/receipt.js"); merged = fillDiscounts(merged);
       text = texts[0];
     } else if (pg) text = (await ocr.recognize(ocr.variant(pg, Math.min(2, Math.max(1, 1400 / pg.width))), { lang: lng, onStatus })).text;
     else text = (await ocr.recognize(file, { lang: lng, mode: kind === "meter" ? "digits" : "text", onStatus })).text;

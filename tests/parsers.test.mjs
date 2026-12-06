@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { findChain, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
+import { findChain, fillDiscounts, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -303,4 +303,22 @@ test("prezzo stampato tre volte: vince quello letto più volte («0,95» con la 
   const r = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo",
     "CREMA MANI PROVA", "8051553000002", "1,0 X 0,95", "1 x 5,95", "RICICLIAMO I TUOI AB VI* -0,32", "TOTALE 5,63"].join("\n"));
   assert.deepEqual(r.items.map(i => [i.name, i.amount]), [["Crema Mani Prova", 5.63]]);
+});
+
+test("totale in cifre grandi letto «07,85» e riga del codice «VIs»: il totale si ritrova dalla somma, il codice non è una voce", () => {
+  const a = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo",
+    "MAGLIA PROVA", "8051553000001", "1,0 X 50,50", "1x 50,50", "1234567-004 VIs 50,50", "RICICLIAMO 1 TUOI AB VI 0.50"].join("\n"));
+  const b = parseReceipt(["CALZE PROVA", "8051553000004", "1,0:X 37,50", "1x 37,50", "7654321-001 VI* 37,50", "TOTALE COMPLESSIVO", "Pagamento elettronico 07,50"].join("\n"));
+  const j = joinReceipts(a, b);
+  assert.deepEqual(j.items.map(i => [i.name, i.amount]), [["Maglia Prova", 50], ["Calze Prova", 37.5]]);
+  assert.equal(j.total, 87.5);
+});
+
+test("sconti persi con la stessa percentuale delle altre voci: si aggiungono se spiegano la differenza col totale", () => {
+  const r = fillDiscounts({ total: 50.35, sum: 51.5, items: [
+    { name: "Maglia Prova", amount: 19, discount: 1 }, { name: "Gonna Prova", amount: 9.5, discount: 0.5 },
+    { name: "Calze Prova", amount: 10 }, { name: "Slip Prova", amount: 10 }, { name: "Busta Prova", amount: 3 }] });
+  assert.deepEqual(r.items.map(i => i.amount), [19, 9.5, 9.5, 9.5, 2.85]);
+  const same = { total: 40, sum: 51.5, items: [{ name: "A", amount: 19, discount: 1 }, { name: "B", amount: 9.5, discount: 0.5 }, { name: "C", amount: 10 }] };
+  assert.equal(fillDiscounts(same), same);
 });

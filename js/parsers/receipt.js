@@ -5,11 +5,11 @@ import { lines, hasAny, findDate, norm } from "./util.js";
 const TOTAL = ["totale", "totale complessivo", "total", "totaal", "summe", "gesamt", "gesamtbetrag", "zu zahlen", "importe", "a pagar", "somme", "montant", "razem", "suma", "celkem", "osszesen", "yhteensa", "summa", "totalt", "итог", "итого", "всего", "сума", "σύνολο", "合計", "合计", "总计", "합계", "المجموع", "toplam", "iomlan"];
 const SKIP = ["subtotale", "subtotal", "articoli", "totale articoli", "n. pezzi", "pezzi", "iva", "di cui iva", "imponibile", "vat", "mwst", "tva", "ндс", "pagamento", "contante", "contanti", "resto", "carta di credito", "carta credito", "carta di debito", "pagato con carta", "bancomat", "pos", "credito", "debito", "elettronico", "visa", "mastercard", "maestro", "change", "cash", "rückgeld", "wechselgeld", "monnaie", "cambio", "documento commerciale", "scontrino", "cassa", "cassiere", "operatore", "transazione", "punti", "saldo punti", "fidaty", "tessera", "partita iva", "p iva", "piva", "tel", "via", "grazie", "arrivederci", "rt", "n doc", "doc n", "importo pagato", "totale euro", "non riscosso", "sconto in fattura", "valore sconti", "totale sconti"];
 const VOUCHER = ["buoni pasto", "buono pasto", "ticket restaurant", "ticket", "edenred", "pluxee", "sodexo", "day", "up day", "yes ticket", "meal voucher", "tickets restaurant", "essen", "gutschein"];
-const DISCOUNT = ["sconto", "sc ", "promo", "offerta", "coupon", "risparmio", "riciclia", "tuoi ab", "rabatt", "remise", "descuento", "discount", "скидка", "割引", "할인"];
+const DISCOUNT = ["sconto", "sc ", "promo", "offerta", "coupon", "risparmio", "riciclia", "ciclia", "tuoi ab", "uoi ab", "1uo1 ab", "rabatt", "remise", "descuento", "discount", "скидка", "割引", "할인"];
 const CODE = /^\W*art\s*\/|^\W*(?:art\.?\s*\/?\s*ean|ean|cod(?:ice)?\.?|plu|sku|rif\.?)\b\s*[:.]?\s*[\w-]*\d{4,}/i;
 // "2 x 0,89", "5 PZ x 0.89 EUR/PZ", "0,512 KG x 2,49 €/KG"
 // "2 x 1,29", "Pz. 1 x 0,10" (OCR: "z. 1 Xx = 0,10")
-const QTY = /^(?:(?:p?z|pz|nr?)\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:pz|pezzi|pc|pcs|n|nr|st|stk|kg|g|lt?)?\.?\s*[x×*]+[\s=:.'"|]*(\d+[.,]\d{2,3})/i;
+const QTY = /^(?:(?:p?z|pz|nr?)\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:pz|pezzi|pc|pcs|n|nr|st|stk|kg|g|lt?)?\.?\s*[\s:]*[x×*]+[\s=:.'"|]*(\d+[.,]\d{2,3})/i;
 // riga del peso sotto il nome letta sporca ("(Pî<‘2 pogy1©'"9  29,44"): non è un nome
 // OVS e simili: lo stesso prezzo è stampato tre volte («1,0 X 5,95», «1 x 5,95», «codice VI* 5,95»):
 // vince quello letto più volte (una cifra persa in una riga non cambia il prezzo)
@@ -17,6 +17,31 @@ const altPrice = (it, a) => { if (!it || !(a > 0)) return; (it.alts ||= [it.amou
   // a parità, se differiscono solo nella prima cifra («0,95» / «5,95»), la cifra persa è quella: vince il più grande
   const cents = x => Math.round(x * 100) % 100, top = Object.entries(c).sort((p, q) => q[1] - p[1] || q[0] - p[0]);
   const best = +top[0][0]; if (c[best] > (c[it.amount] || 0) || (c[best] === c[it.amount] && best > it.amount && cents(best) === cents(it.amount))) it.amount = best; };
+// «07,85» con la prima cifra persa: tra 8, 6 e 9 quella che porta più vicino alla somma delle righe (entro il 15%)
+function totalFromLz(lz, sum) {
+  let best = null; if (!(sum > 0)) return null;
+  // prima i valori letti per intero, poi quelli con l'ultima cifra incerta (negativi)
+  const sure = (lz || []).filter(v => v > 0), list = sure.length ? sure : (lz || []).map(v => -v);
+  for (const v of list) for (const d of [8, 6, 9]) { const t = round2(d * 10 + v); if (Math.abs(t - sum) <= sum * 0.15 && (best == null || Math.abs(t - sum) < Math.abs(best - sum))) best = t; }
+  return best;
+}
+/**
+ * Sconti persi (righe chiare, «-0,32» non letto): se le voci con lo sconto hanno tutte la stessa percentuale (OVS
+ * «Ricicliamo», promozioni sul totale) e la stessa percentuale sulle voci senza sconto spiega quasi esattamente la
+ * differenza tra righe e totale (±3 cent), lo sconto si aggiunge anche a loro.
+ */
+export function fillDiscounts(r) {
+  if (!r || r.total == null || !r.items?.length) return r;
+  const its = r.items, diff = round2(r.sum - r.total), withD = its.filter(x => x.discount > 0), noD = its.filter(x => !(x.discount > 0) && x.amount > 0);
+  if (diff <= 0.02 || withD.length < 2 || !noD.length) return r;
+  const rates = withD.map(x => x.discount / (x.amount + x.discount)), rate = rates.reduce((a, b) => a + b, 0) / rates.length;
+  if (rates.some(q => Math.abs(q - rate) > Math.max(0.006, rate * 0.12))) return r;
+  const add = noD.map(x => round2(x.amount * rate)), tot = round2(add.reduce((a, b) => a + b, 0));
+  if (Math.abs(tot - diff) > 0.03) return r;
+  add[add.length - 1] = round2(add[add.length - 1] + diff - tot);
+  const items = its.map(x => { const i = noD.indexOf(x); return i < 0 ? x : { ...x, amount: round2(x.amount - add[i]), discount: add[i] }; });
+  return { ...r, items, sum: round2(items.reduce((a, b) => a + b.amount, 0)) };
+}
 const isDiscLine = l => /(?:^|\s)[-–]\s?\d+[.,]\d{2}/.test(l) || hasAny(l, DISCOUNT);
 const junk = s => /^\s*\(/.test(s) || (s.match(/[<>©®"“”‘|{}[\]=^~]/g) || []).length >= 2 || (s.match(/\d/g) || []).length >= (s.match(/\p{L}/gu) || []).length;
 const UNIT = /\b(?:eur|euro|€)?\s*\/?\s*(?:pz|pezzo|pezzi|kg|lt?|cad|pc|stk)\b|€|\beur(?:o)?\b/gi;
@@ -78,7 +103,7 @@ function fixVouchers(v, total, other) {
 export function parseReceipt(text) {
   // zero barrato (Ø) letto come «@», «Q», «o», «a» davanti alla virgola dei centesimi («-@,02», «a, 36», «-Q,06»)
   const L = fixShift(lines(text).map(l => l.replace(/(^|[\s-])[@QoOa](?=[.,]\s?\d{2}(?!\d))/g, "$10").replace(/(\d[.,])\s(\d{2})(?!\d)(?=\W*$)/, "$1$2"))), items = [];
-  const other = [];
+  const other = [], lz = [];
   let total = null, vouchers = 0, date = null, store = findChain(text), stop = false, pendingQty = null, lastName = null;
   const push = (name, amount, qty) => {
     if (amount <= 0 || amount > 5000) return;
@@ -101,14 +126,19 @@ export function parseReceipt(text) {
     // negozio: tra le prime righe, mai una riga che si ripete (OVS «RICICLIAMO I TUOI AB» sotto ogni voce)
     if (!store && i < 4 && /[a-z]{3}/i.test(l) && !/\d{3,}/.test(l) && L.filter(x => x.trim() === l.trim()).length < 2) store = l.slice(0, 40);
     const am = findAmounts(l);
+    // totale o pagamento in cifre grandi: la prima cifra letta 0 («07,85», «07, 8%»): la si ritrova alla fine dai prezzi
+    // (anche sulla riga sotto «Dettaglio forme di pagamento»; con l'ultima cifra letta «%» il valore conta meno)
+    const payKw = x => (hasAny(x, TOTAL) || /pagamento|importo pagato|pagato/i.test(x)) && !hasAny(x, ["subtotale", "subtotal"]);
+    if (payKw(l) || (i > 0 && payKw(L[i - 1]))) { const z = l.match(/(?:^|[^\d,.])0(\d)\s?[.,]\s?(\d)([\d%°oO])/); if (z) lz.push(/\d/.test(z[3]) ? +z[1] + (+z[2] * 10 + +z[3]) / 100 : -(+z[1] + z[2] * 10 / 100)); }
     // buoni pasto: più righe possono ripetere lo stesso importo («Ticket non riscosso», «Buoni Pasto:»), vale il più alto
     if (hasAny(l, VOUCHER) && am.length) { vouchers = Math.max(vouchers, round2(Math.abs(am[am.length - 1]))); continue; }
     // pagato in altro modo (Bancomat, carta, contanti): serve a controllare i buoni
-    if (/bancomat|pagamento elettronico|carta di credito|carta di debito|\bpos\b|contanti|importo pagato|\bcarta\b/i.test(l) && am.length) other.push(round2(Math.abs(am[am.length - 1])));
+    const lead0 = /(?:^|[^\d,.])0\d\s?[.,]\s?\d/.test(l);
+    if (/bancomat|pagamento elettronico|carta di credito|carta di debito|\bpos\b|contanti|importo pagato|\bcarta\b/i.test(l) && am.length && !lead0) other.push(round2(Math.abs(am[am.length - 1])));
     if (hasAny(l, TOTAL) && !hasAny(l, ["subtotale", "subtotal"])) {
       // OCR: lo zero finale del totale letto come "%", "o", "°" ("30,9%")
       const tam = am.length ? am : findAmounts(l.replace(/(\d[.,]\d)[%°oO](?!\w)/g, "$10"));
-      if (tam.length && total == null) total = Math.abs(tam[tam.length - 1]); stop = true; continue;
+      if (tam.length && total == null && !lead0) total = Math.abs(tam[tam.length - 1]); stop = true; continue;
     }
     if (stop) continue;
     // Lidl e simili: «Cad 9,99 Pz. 2» sotto la voce (prezzo unitario e pezzi: l'importo è già sulla voce)
@@ -124,7 +154,9 @@ export function parseReceipt(text) {
       if (/^\W*\d?\s*v[il1t|]{1,2}[*°t]?\W*(?:\s\w)?\W*$/i.test(ln)) continue;
       // seconda riga del nome («+ BISCOTTO» sotto «PB HAND CREAM»): si aggiunge al nome sopra
       if (lastName && /^\s*[+&]/.test(ln) && /\p{L}{3}/u.test(ln)) { lastName = lastName + " " + ln.trim(); continue; }
-      lastName = items.length || i > 3 ? (/\p{L}{3}/u.test(ln) && !hasAny(ln, SKIP) && !/\d{5,}/.test(ln) ? ln : null) : null;
+      // anche in testa, se sotto c'è il codice a barre o la quantità (pezzo basso di uno scontrino lungo, che inizia con un prodotto)
+      const prodNext = /^\W*[0O]?\d{7,14}\W*$/.test(L[i + 1] || "") || QTY.test(L[i + 1] || "");
+      lastName = items.length || i > 3 || prodNext ? (/\p{L}{3}/u.test(ln) && !hasAny(ln, SKIP) && !/\d{5,}/.test(ln) ? ln : null) : null;
       continue;
     }
     if (hasAny(l, SKIP)) { lastName = null; continue; }
@@ -145,7 +177,7 @@ export function parseReceipt(text) {
       continue;
     }
     // OVS e simili: dopo «1,0 X 22,95» la riga «2889948-036 VI* 22,95» ripete l'importo con il codice: non è una voce nuova
-    { const prev = items[items.length - 1]; if (prev?.fromQty && !prev.dupDone && amount > 0 && (!/\p{L}{3}/u.test(cleanName(name)) || /\bV[Il1|][*t°]?(\s|$)/i.test(l)) && !hasAny(l, DISCOUNT)) { prev.dupDone = 1; if (!prev.discount) altPrice(prev, amount); continue; } }
+    { const prev = items[items.length - 1]; if (prev?.fromQty && !prev.dupDone && amount > 0 && (!/\p{L}{3}/u.test(cleanName(name)) || /\bV[Il1|][*t°s]?(\s|$)/i.test(l) || /^\W*\d{6,8}\s?-\s?\d{3}\b/.test(l)) && !hasAny(l, DISCOUNT)) { prev.dupDone = 1; if (!prev.discount) altPrice(prev, amount); continue; } }
     // coupon letti male («Coup Lidl Points», «Eupon», «Qoupon»): sono sconti anche se il meno non si vede
     const isDisc = amount < 0 || hasAny(l, DISCOUNT) || /\b\w?oupo?n\b|\bcoup\b|\blid[li1]\s*p[o0]ints?\b/i.test(l);
     // zero barrato (Ø) letto come 8, 9 o 6: uno sconto pari a metà della voce o più è quasi sempre «-0,06» letto «-8,86»
@@ -154,7 +186,7 @@ export function parseReceipt(text) {
     if (isDisc && items.length && Math.abs(amount) >= items[items.length - 1].amount) continue;
     if (isDisc) { const prev = items[items.length - 1]; if (prev) { prev.amount = round2(prev.amount - Math.abs(amount)); prev.discount = round2((prev.discount || 0) + Math.abs(amount)); } continue; }
     // nome che è solo un pezzo di quantità («1,0 Xx», «1x»): è la riga del prezzo del prodotto sopra
-    if (/^\W*(?:\d+(?:[.,]\d+)?|[Il|])\s*[x×]+\W*$/i.test(name)) {
+    if (/^\W*(?:\d+(?:[.,]\d+)?|[Il|])[\s:]*[x×]+\W*$/i.test(name)) {
       const prev = items[items.length - 1];
       if (lastName) { push(lastName, amount); items[items.length - 1].fromQty = 1; continue; }
       if (prev?.fromQty && !prev.discount) altPrice(prev, amount);
@@ -176,9 +208,10 @@ export function parseReceipt(text) {
   // buoni = totale − pagato in altro modo; se la differenza ha gli stessi euro del valore letto, vale lei
   // (zero barrato: «35,00» letto «35,88»)
   // totale non letto (cifre grandi e strette in fondo): vale quanto si è pagato, più i buoni
+  // («07,85»: la prima cifra si ritrova con la somma solo a scontrino intero, in mergeReceipts e joinReceipts)
   if (total == null && other.length) { const c = {}; for (const x of other) c[x] = (c[x] || 0) + 1; total = round2(+Object.entries(c).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0] + (vouchers || 0)); }
   vouchers = fixVouchers(vouchers, total, other);
-  return { items, total, date, store, vouchers, sum, other };
+  return { items, total, date, store, vouchers, sum, other, lz };
 }
 
 // "|", "»", "_", "~", "=" e altri segni lasciati dall'OCR o dalla stampa
@@ -219,7 +252,7 @@ export function mergeReceipts(list) {
   // totale: il più votato tra quelli possibili (non più piccolo della voce più cara vista in almeno due letture)
   const tmax = Math.max(0, ...list.map(r => r.total || 0));
   const big = Math.max(0, ...slots.filter(s => s.amts.length > 1).map(s => Math.min(...s.amts)).filter(a => a <= tmax));
-  const totals = list.map(r => r.total).filter(x => x != null && x >= big - 0.01), total = totals.length ? mode(totals) : null;
+  const totals = list.map(r => r.total).filter(x => x != null && x >= big - 0.01); let total = totals.length ? mode(totals) : null;
   // una "voce" che vale quanto il totale è la riga del totale finita sul nome sbagliato
   if (total != null && slots.length > 1) slots = slots.filter(s => !s.amts.every(a => Math.abs(a - total) < 0.01));
   for (const s of slots) { const c = {}; s.amts.forEach(a => (c[a] = (c[a] || 0) + 1)); s.cands = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([a]) => +a); s.pick = s.cands[0]; s.on = true; }
@@ -261,8 +294,12 @@ export function mergeReceipts(list) {
   // buoni pasto: il valore letto più spesso (a parità, quello della lettura scelta)
   const vc = {}; for (const r of list) if (r.vouchers > 0) vc[r.vouchers] = (vc[r.vouchers] || 0) + 1;
   const vv = Object.entries(vc).sort((a, b) => b[1] - a[1] || (+a[0] === r0.vouchers ? -1 : 1))[0];
-  const others = list.flatMap(r => r.other || []);
-  return { ...r0, store, items, total, vouchers: fixVouchers(vv ? +vv[0] : r0.vouchers || 0, total, others), other: others, sum: round2(items.reduce((a, b) => a + b.amount, 0)), merged: list.length };
+  const others = list.flatMap(r => r.other || []), lzs = list.flatMap(r => r.lz || []);
+  // lo sconto della voce (serve a fillDiscounts): da una lettura con lo stesso importo e un nome simile
+  const pool = list.flatMap(r => r.items).filter(x => x.discount > 0), kk = x => String(x || "").toLowerCase().replace(/[^\p{L}]/gu, "");
+  for (const it of items) { const src = pool.find(x => Math.abs(x.amount - it.amount) < 0.005 && lcs(kk(x.name), kk(it.name)) >= Math.min(kk(x.name).length, kk(it.name).length) * 0.5); if (src) it.discount = src.discount; }
+  if (total == null) total = totalFromLz(lzs, round2(items.reduce((a, b) => a + b.amount, 0)));
+  return { ...r0, lz: lzs, store, items, total, vouchers: fixVouchers(vv ? +vv[0] : r0.vouchers || 0, total, others), other: others, sum: round2(items.reduce((a, b) => a + b.amount, 0)), merged: list.length };
 }
 const mode2 = a => { const c = {}; a.forEach(x => (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
 const mode = a => { const c = {}; a.forEach(x => (c[x] = (c[x] || 0) + 1)); return +Object.entries(c).sort((x, y) => y[1] - x[1])[0][0]; };
@@ -337,7 +374,7 @@ export function orderText(lines, width) {
  *  dall'ultima che li ha. */
 export function joinReceipts(a, b) {
   const A = a.items || [], B = b.items || [], key = s => String(s || "").toLowerCase().replace(/[^\p{L}]/gu, "");
-  const same = (x, y) => { if (Math.abs(x.amount - y.amount) > 0.005) return false; const p = key(x.name), q = key(y.name); return !p || !q || lcs(p, q) >= Math.min(p.length, q.length) * 0.6; };
+  const same = (x, y) => { if (Math.abs(x.amount - y.amount) > 0.005) return false; const p = key(x.name), q = key(y.name); return !p || !q || lcs(p, q) >= Math.max(4, Math.min(p.length, q.length) * 0.5); };
   // allineamento (come un diff) tra la coda di a e la testa di b, con righe sporche in mezzo: si taglia all'ultima
   // coppia in comune; dopo quel punto le due foto mostrano la stessa zona e vale b, che continua più in basso
   const i0 = Math.max(0, A.length - 25), TA = A.slice(i0), TB = B.slice(0, 25), n = TA.length, m = TB.length;
@@ -356,6 +393,9 @@ export function joinReceipts(a, b) {
     const alts = [...ip].map((d, i) => ({ v: +((ip.slice(0, i) + ip.slice(i + 1) || "0") + "." + ct), g: /[89]/.test(d) ? 0 : 1 })).filter(o => o.v > 0 && o.v <= tot);
     if (alts.length) x.amount = alts.sort((p, q) => p.g - q.g || p.v - q.v)[0].v;
   }
-  return { ...a, items, total: tot, date: a.date || b.date, store: a.store || b.store,
-    vouchers: fixVouchers(b.vouchers || a.vouchers || 0, tot, [...(a.other || []), ...(b.other || [])]), other: [...(a.other || []), ...(b.other || [])], sum: round2(items.reduce((s, x) => s + x.amount, 0)), overlap: k };
+  const jsum = round2(items.reduce((s, x) => s + x.amount, 0)), oth = [...(a.other || []), ...(b.other || [])], lz = [...(a.lz || []), ...(b.lz || [])];
+  // totale non letto in nessun pezzo: dal pagamento, o dalle cifre grandi con la prima persa
+  const tt = tot ?? (oth.length ? Math.max(...oth) : totalFromLz(lz, jsum));
+  return { ...a, items, total: tt, date: a.date || b.date, store: a.store || b.store,
+    vouchers: fixVouchers(b.vouchers || a.vouchers || 0, tt, oth), other: oth, lz, sum: jsum, overlap: k };
 }

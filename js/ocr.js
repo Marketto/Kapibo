@@ -53,7 +53,39 @@ export function reset() {
 function touch() { if (sharedW) return window.Scansione?.ocrTouch(); clearTimeout(idle); idle = setTimeout(async () => { if (worker) { const w = worker; worker = null; workerKey = ""; (await w).terminate(); } }, 60000); }
 
 /** OCR di un'immagine (File/Blob/canvas). mode "digits" per i contatori. */
-export async function recognize(src, { lang = "eng", mode = "text", onStatus, scale = 1, psm = "6" } = {}) {
+/** Fasce bianche piene dentro un foglio alto (pezzi uniti con uno stacco): con psm 6/4 Tesseract si ferma lì e il resto
+ *  si perde. Restituisce i tagli [y0,y1) dei pezzi con testo. */
+export function whiteSplits(cv, minGap = 12) {
+  if (cv.height < cv.width * 1.5) return null;
+  const W = cv.width, H = cv.height, d = cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  const white = y => { let n = 0, m = 0; for (let x = 0; x < W; x += 3) { const i = (y * W + x) * 4; m++; if (d[i] + d[i + 1] + d[i + 2] >= 735) n++; } return n / m >= 0.97; };
+  const parts = []; let y0 = 0, run = 0;
+  for (let y = 0; y < H; y++) {
+    if (white(y)) { run++; continue; }
+    if (run >= minGap && y - run > y0) { parts.push([y0, y - run]); y0 = y; } else if (run >= minGap) y0 = y;
+    run = 0;
+  }
+  if (H - run > y0) parts.push([y0, H - run]);
+  const ok = parts.filter(([a, b]) => b - a >= 40);
+  return ok.length > 1 ? ok : null;
+}
+export async function recognize(src, opts = {}) {
+  const { mode = "text" } = opts;
+  const cv = src instanceof HTMLCanvasElement ? src : await prepare(src, mode, opts.scale || 1);
+  const cuts = mode !== "digits" && !opts.whole ? whiteSplits(cv) : null;
+  if (!cuts) return recognizeOne(cv, opts);
+  // un pezzo alla volta, poi testo e righe di nuovo insieme (le righe spostate in basso del loro pezzo)
+  const out = { text: "", conf: 0, canvas: cv, lines: [], width: cv.width };
+  for (const [a, b] of cuts) {
+    const c = document.createElement("canvas"); c.width = cv.width; c.height = b - a; c.getContext("2d").drawImage(cv, 0, a, cv.width, b - a, 0, 0, cv.width, b - a);
+    const r = await recognizeOne(c, opts);
+    out.text += (out.text && !out.text.endsWith("\n") ? "\n" : "") + r.text; out.conf += r.conf * (b - a) / cv.height;
+    const sh = bb => bb && { x0: bb.x0, x1: bb.x1, y0: bb.y0 + a, y1: bb.y1 + a };
+    for (const l of r.lines) out.lines.push({ bbox: sh(l.bbox), words: l.words.map(w => ({ text: w.text, bbox: sh(w.bbox) })) });
+  }
+  return out;
+}
+async function recognizeOne(src, { lang = "eng", mode = "text", onStatus, scale = 1, psm = "6" } = {}) {
   const cv = src instanceof HTMLCanvasElement ? src : await prepare(src, mode, scale);
   const w = await getWorker(lang, onStatus);
   await w.setParameters(mode === "digits" ? { tessedit_char_whitelist: "0123456789.,", tessedit_pageseg_mode: "7" } : { tessedit_char_whitelist: "", tessedit_pageseg_mode: psm, preserve_interword_spaces: "1" });
