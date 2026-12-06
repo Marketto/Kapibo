@@ -292,3 +292,15 @@ test("«Pagamento elettronico» in testa non fa credere che sia Euronics", () =>
   assert.equal(r.store, "OVS");
   assert.notEqual(findChain("NEGOZIO PROVA\nPagamento elettronico\nDocumento commerciale"), "Euronics");
 });
+
+test("quantità letta male: «1,05 X 5,95» con importo 5,95 è ×1, e «1,0 Xx: 12,95» / «1x» non diventano voci", () => {
+  const r = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo", "CREMA MANI PROVA", "8051553000002", "1,05 X 5,95", "1 x 5,95", "2903698-000 VI* 5,95",
+    "SLIP PROVA", "8051553000003", "1,0 Xx: 12,95", "Ix 12,93", "TOTALE 18,90"].join("\n"));
+  assert.deepEqual(r.items.map(i => [i.name, i.amount, i.qty]), [["Crema Mani Prova", 5.95, undefined], ["Slip Prova", 12.95, undefined]]);
+});
+
+test("prezzo stampato tre volte: vince quello letto più volte («0,95» con la cifra persa diventa 5,95)", () => {
+  const r = parseReceipt(["NEGOZIO PROVA", "Via dei Test 1", "00100 Roma", "DESCRIZIONE IVA prezzo",
+    "CREMA MANI PROVA", "8051553000002", "1,0 X 0,95", "1 x 5,95", "RICICLIAMO I TUOI AB VI* -0,32", "TOTALE 5,63"].join("\n"));
+  assert.deepEqual(r.items.map(i => [i.name, i.amount]), [["Crema Mani Prova", 5.63]]);
+});

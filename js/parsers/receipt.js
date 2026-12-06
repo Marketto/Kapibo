@@ -9,15 +9,25 @@ const DISCOUNT = ["sconto", "sc ", "promo", "offerta", "coupon", "risparmio", "r
 const CODE = /^\W*art\s*\/|^\W*(?:art\.?\s*\/?\s*ean|ean|cod(?:ice)?\.?|plu|sku|rif\.?)\b\s*[:.]?\s*[\w-]*\d{4,}/i;
 // "2 x 0,89", "5 PZ x 0.89 EUR/PZ", "0,512 KG x 2,49 €/KG"
 // "2 x 1,29", "Pz. 1 x 0,10" (OCR: "z. 1 Xx = 0,10")
-const QTY = /^(?:(?:p?z|pz|nr?)\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:pz|pezzi|pc|pcs|n|nr|st|stk|kg|g|lt?)?\.?\s*[x×*]+[\s=]*(\d+[.,]\d{2,3})/i;
+const QTY = /^(?:(?:p?z|pz|nr?)\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:pz|pezzi|pc|pcs|n|nr|st|stk|kg|g|lt?)?\.?\s*[x×*]+[\s=:.'"|]*(\d+[.,]\d{2,3})/i;
 // riga del peso sotto il nome letta sporca ("(Pî<‘2 pogy1©'"9  29,44"): non è un nome
+// OVS e simili: lo stesso prezzo è stampato tre volte («1,0 X 5,95», «1 x 5,95», «codice VI* 5,95»):
+// vince quello letto più volte (una cifra persa in una riga non cambia il prezzo)
+const altPrice = (it, a) => { if (!it || !(a > 0)) return; (it.alts ||= [it.amount]).push(a); const c = {}; for (const x of it.alts) c[x] = (c[x] || 0) + 1;
+  // a parità, se differiscono solo nella prima cifra («0,95» / «5,95»), la cifra persa è quella: vince il più grande
+  const cents = x => Math.round(x * 100) % 100, top = Object.entries(c).sort((p, q) => q[1] - p[1] || q[0] - p[0]);
+  const best = +top[0][0]; if (c[best] > (c[it.amount] || 0) || (c[best] === c[it.amount] && best > it.amount && cents(best) === cents(it.amount))) it.amount = best; };
 const isDiscLine = l => /(?:^|\s)[-–]\s?\d+[.,]\d{2}/.test(l) || hasAny(l, DISCOUNT);
 const junk = s => /^\s*\(/.test(s) || (s.match(/[<>©®"“”‘|{}[\]=^~]/g) || []).length >= 2 || (s.match(/\d/g) || []).length >= (s.match(/\p{L}/gu) || []).length;
 const UNIT = /\b(?:eur|euro|€)?\s*\/?\s*(?:pz|pezzo|pezzi|kg|lt?|cad|pc|stk)\b|€|\beur(?:o)?\b/gi;
 // Catene note: il nome si cerca in tutto lo scontrino (il logo spesso non si legge), poi il sito www.<nome>.it
 const CHAINS = [["eurospin", "Eurospin"], ["esselunga", "Esselunga"], ["ipercoop", "Ipercoop"], ["coop", "Coop"], ["conad", "Conad"], ["lidl", "Lidl"], ["aldi", "Aldi"], ["carrefour", "Carrefour"], ["penny", "Penny"], ["despar", "Despar"], ["eurospar", "Eurospar"], ["interspar", "Interspar"], ["tigros", "Tigros"], ["famila", "Famila"], ["bennet", "Bennet"], ["unes", "Unes"], ["crai", "Crai"], ["todis", "Todis"], ["naturasi", "NaturaSì"], ["tuodi", "Tuodì"], ["in's mercato", "In's"], ["md spa", "MD"], ["pam panorama", "Pam"], ["panorama", "Panorama"], ["simply", "Simply"], ["sigma", "Sigma"], ["iper la grande", "Iper"], ["decathlon", "Decathlon"], ["ikea", "IKEA"], ["leroy merlin", "Leroy Merlin"], ["mediaworld", "MediaWorld"], ["unieuro", "Unieuro"], ["euronics", "Euronics"], ["tigota", "Tigotà"], ["acqua & sapone", "Acqua & Sapone"], ["acqua e sapone", "Acqua & Sapone"], ["rewe", "REWE"], ["edeka", "EDEKA"], ["mercadona", "Mercadona"], ["auchan", "Auchan"], ["leclerc", "E.Leclerc"], ["tesco", "Tesco"], ["sainsbury", "Sainsbury's"], ["emisfero", "Emisfero"], ["misfero", "Emisfero"], ["sfero", "Emisfero"], ["gros", "GROS"], ["elite", "Elite"], ["prix", "Prix"], ["deco", "Decò"], ["dpiu", "Dpiù"], ["ovs", "OVS"], ["0vs", "OVS"], ["ovs spa", "OVS"], ["zara", "Zara"], ["h&m", "H&M"], ["primark", "Primark"], ["upim", "Upim"], ["coin", "Coin"], ["mercato", null]].filter(c => c[1]);
 const lcs = (a, b) => { let best = 0; for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) { let k = 0; while (a[i + k] && a[i + k] === b[j + k]) k++; if (k > best) best = k; } return best; };
+// partite IVA (pubbliche) delle catene: riconoscono il negozio anche quando il logo non si legge
+const VAT = [["04240010274", "OVS"]];
 export function findChain(text) {
+  const digits = String(text).replace(/[oO]/g, "0").replace(/\D+/g, " ");
+  for (const [v, name] of VAT) if (digits.includes(v)) return name;
   const n = norm(text).replace(/\s+/g, " ");
   // nomi lunghi: basta l'inizio della parola ("sferoò" letto dal logo); corti: parola intera
   for (const [k, name] of CHAINS) if (new RegExp(`(^|[^a-z])${k.replace(/[&']/g, m => "\\" + m)}${k.length >= 5 ? "" : "([^a-z]|$)"}`).test(n)) return name;
@@ -123,15 +133,19 @@ export function parseReceipt(text) {
     const q = l.match(QTY);
     // riga "2 x 1,29" sotto il nome: l'importo appartiene alla voce successiva o precedente
     if (q && !/\p{L}{3}/u.test(l.replace(QTY, "").replace(UNIT, ""))) {
-      const qty = parseFloat(q[1].replace(",", ".")), next = L[i + 1], prev = items[items.length - 1];
-      if (lastName) { push(lastName, am.length > 1 ? am[am.length - 1] : qty * am[0], qty); if (items.length) items[items.length - 1].fromQty = 1; continue; }
+      let qty = parseFloat(q[1].replace(",", ".")); const next = L[i + 1], prev = items[items.length - 1];
+      // «1,0 X 5,95» letto «1,05 X 5,95»: se l'importo è uguale al prezzo unitario la quantità è 1 (niente ×1,05)
+      if (!/kg|\bg\b|lt?\b/i.test(l) && Math.abs(qty - 1) < 0.1 && Math.abs(am[am.length - 1] - parseFloat(q[2].replace(",", "."))) < 0.02) qty = 1;
+      if (qty === 1) qty = undefined;
+      if (lastName) { push(lastName, am.length > 1 || !qty ? am[am.length - 1] : qty * am[0], qty); const it = items[items.length - 1]; if (it) { it.fromQty = 1; if (!qty && am.length > 1) altPrice(it, parseFloat(q[2].replace(",", "."))); } continue; }
+      if (!qty && prev?.fromQty && !prev.discount) { altPrice(prev, am[am.length - 1]); continue; }
       // il prodotto (con il totale) è sulla riga dopo: la quantità va a lui
-      if (next && findAmounts(next).length && /\p{L}{3}/u.test(next)) { pendingQty = qty; continue; }
-      if (prev && !prev.qtyDone) { prev.qty = qty; prev.qtyDone = 1; }
+      if (qty && next && findAmounts(next).length && /\p{L}{3}/u.test(next)) { pendingQty = qty; continue; }
+      if (qty && prev && !prev.qtyDone) { prev.qty = qty; prev.qtyDone = 1; }
       continue;
     }
     // OVS e simili: dopo «1,0 X 22,95» la riga «2889948-036 VI* 22,95» ripete l'importo con il codice: non è una voce nuova
-    { const prev = items[items.length - 1]; if (prev?.fromQty && !prev.dupDone && amount > 0 && (!/\p{L}{3}/u.test(cleanName(name)) || /\bV[Il1|][*t°]?(\s|$)/i.test(l)) && !hasAny(l, DISCOUNT)) { prev.dupDone = 1; continue; } }
+    { const prev = items[items.length - 1]; if (prev?.fromQty && !prev.dupDone && amount > 0 && (!/\p{L}{3}/u.test(cleanName(name)) || /\bV[Il1|][*t°]?(\s|$)/i.test(l)) && !hasAny(l, DISCOUNT)) { prev.dupDone = 1; if (!prev.discount) altPrice(prev, amount); continue; } }
     // coupon letti male («Coup Lidl Points», «Eupon», «Qoupon»): sono sconti anche se il meno non si vede
     const isDisc = amount < 0 || hasAny(l, DISCOUNT) || /\b\w?oupo?n\b|\bcoup\b|\blid[li1]\s*p[o0]ints?\b/i.test(l);
     // zero barrato (Ø) letto come 8, 9 o 6: uno sconto pari a metà della voce o più è quasi sempre «-0,06» letto «-8,86»
@@ -139,6 +153,13 @@ export function parseReceipt(text) {
     // uno sconto che porterebbe la voce a zero o sotto è letto male: si ignora
     if (isDisc && items.length && Math.abs(amount) >= items[items.length - 1].amount) continue;
     if (isDisc) { const prev = items[items.length - 1]; if (prev) { prev.amount = round2(prev.amount - Math.abs(amount)); prev.discount = round2((prev.discount || 0) + Math.abs(amount)); } continue; }
+    // nome che è solo un pezzo di quantità («1,0 Xx», «1x»): è la riga del prezzo del prodotto sopra
+    if (/^\W*(?:\d+(?:[.,]\d+)?|[Il|])\s*[x×]+\W*$/i.test(name)) {
+      const prev = items[items.length - 1];
+      if (lastName) { push(lastName, amount); items[items.length - 1].fromQty = 1; continue; }
+      if (prev?.fromQty && !prev.discount) altPrice(prev, amount);
+      continue;
+    }
     // nome fatto solo del codice IVA («VI*», «Vit», «Vit Y», «A», «B»): non è un nome
     if (/^\W*(?:v[il1t|]{1,2}[*°t]?|[abcde]|\d{4,}\s?-\s?\d{2,3}(?:\s+v[il1t|]{1,2}[*°t]?)?)\W*(?:\s\w)?\W*$/i.test(name)) name = "";
     if (lastName && (junk(name) || !/\p{L}{3}/u.test(cleanName(name)))) { push(lastName, amount); continue; }
@@ -150,7 +171,7 @@ export function parseReceipt(text) {
     }
     push(name, amount);
   }
-  items.forEach(it => delete it.qtyDone);
+  items.forEach(it => { delete it.qtyDone; delete it.alts; });
   const sum = round2(items.reduce((a, b) => a + b.amount, 0));
   // buoni = totale − pagato in altro modo; se la differenza ha gli stessi euro del valore letto, vale lei
   // (zero barrato: «35,00» letto «35,88»)
