@@ -620,4 +620,7 @@
 "news.1130":"Dearbháin lascaine: má tá dearbhán nó cúpón ar an admháil, fanann na míreanna ar phraghas iomlán agus is líne ar leith é an dearbhán, le taifeadadh mar lascaine ar chaiteachas nó mar aisíocaíocht. Léitear admhálacha fada i gcúpla grianghraf níos fearr.",
 "s.gross":"Praghsanna iomlána",
 "s.grandTotal":"Iomlán mór",
-"s.onReceipt":"ar an admháil {tot}"}
+"s.onReceipt":"ar an admháil {tot}",
+"s.receiptTotal":"Iomlán na admhála",
+"s.receiptTotalHint":"ceartaigh é má tá sé mícheart",
+"s.dupe":"Is cosúil go léadh dhá uair é: fágtha ar lár"}

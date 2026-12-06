@@ -620,4 +620,7 @@
 "news.1130":"Vales de desconto: se o talão tiver um vale ou cupão, os artigos ficam a preço total e o vale é uma linha à parte, a registar como desconto nas despesas ou reembolso. Talões longos em várias fotos são lidos melhor.",
 "s.gross":"Preços completos",
 "s.grandTotal":"Total geral",
-"s.onReceipt":"no talão {tot}"}
+"s.onReceipt":"no talão {tot}",
+"s.receiptTotal":"Total do talão",
+"s.receiptTotalHint":"corrige se estiver errado",
+"s.dupe":"Parece lido duas vezes: deixado de fora"}

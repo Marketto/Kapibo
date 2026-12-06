@@ -620,4 +620,7 @@
 "news.1130":"Boni za popust: če ima račun bon ali kupon, artikli ostanejo po polni ceni, bon pa je ločena vrstica, ki se zabeleži kot popust pri odhodkih ali povračilo. Dolgi računi na več fotografijah se berejo bolje.",
 "s.gross":"Polne cene",
 "s.grandTotal":"Skupaj",
-"s.onReceipt":"na računu {tot}"}
+"s.onReceipt":"na računu {tot}",
+"s.receiptTotal":"Skupaj na računu",
+"s.receiptTotalHint":"popravi, če ni prav",
+"s.dupe":"Videti prebrano dvakrat: izpuščeno"}

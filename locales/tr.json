@@ -620,4 +620,7 @@
 "news.1130":"İndirim kuponları: fişte bir kupon varsa ürünler tam fiyatta kalır, kupon ayrı bir satır olur ve giderlerde indirim ya da iade olarak kaydedilir. Birkaç fotoğraftaki uzun fişler daha iyi okunuyor.",
 "s.gross":"Tam fiyatlar",
 "s.grandTotal":"Genel toplam",
-"s.onReceipt":"fişte {tot}"}
+"s.onReceipt":"fişte {tot}",
+"s.receiptTotal":"Fiş toplamı",
+"s.receiptTotalHint":"yanlışsa düzelt",
+"s.dupe":"İki kez okunmuş gibi: dışarıda bırakıldı"}

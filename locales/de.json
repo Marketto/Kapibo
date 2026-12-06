@@ -620,4 +620,7 @@
 "news.1130":"Rabattgutscheine: Hat der Beleg einen Gutschein oder Coupon, bleiben die Artikel zum vollen Preis und der Gutschein ist eine eigene Zeile, die als Rabatt auf Ausgaben oder als Erstattung erfasst wird. Lange Belege in mehreren Fotos werden besser gelesen.",
 "s.gross":"Volle Preise",
 "s.grandTotal":"Gesamtsumme",
-"s.onReceipt":"auf dem Beleg {tot}"}
+"s.onReceipt":"auf dem Beleg {tot}",
+"s.receiptTotal":"Belegsumme",
+"s.receiptTotalHint":"korrigieren, falls falsch",
+"s.dupe":"Sieht doppelt gelesen aus: weggelassen"}

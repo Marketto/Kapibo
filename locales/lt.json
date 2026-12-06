@@ -620,4 +620,7 @@
 "news.1130":"Nuolaidos kuponai: jei čekyje yra kuponas, prekės lieka visa kaina, o kuponas yra atskira eilutė, įrašoma kaip išlaidų nuolaida arba grąžinimas. Ilgi čekiai keliose nuotraukose skaitomi geriau.",
 "s.gross":"Visos kainos",
 "s.grandTotal":"Bendra suma",
-"s.onReceipt":"čekyje {tot}"}
+"s.onReceipt":"čekyje {tot}",
+"s.receiptTotal":"Čekio suma",
+"s.receiptTotalHint":"pataisyk, jei neteisinga",
+"s.dupe":"Atrodo, nuskaityta du kartus: praleista"}

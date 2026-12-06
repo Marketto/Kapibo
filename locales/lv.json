@@ -620,4 +620,7 @@
 "news.1130":"Atlaides kuponi: ja čekā ir kupons, preces paliek pilnā cenā, bet kupons ir atsevišķa rinda, ko ieraksta kā izdevumu atlaidi vai atmaksu. Gari čeki vairākos foto tiek lasīti labāk.",
 "s.gross":"Pilnas cenas",
 "s.grandTotal":"Kopsumma",
-"s.onReceipt":"čekā {tot}"}
+"s.onReceipt":"čekā {tot}",
+"s.receiptTotal":"Čeka summa",
+"s.receiptTotalHint":"labo, ja nav pareiza",
+"s.dupe":"Izskatās nolasīts divreiz: izlaists"}

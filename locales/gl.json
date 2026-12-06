@@ -620,4 +620,7 @@
 "news.1130":"Vales desconto: se o tícket ten un vale ou cupón, os artigos quedan a prezo completo e o vale é unha liña á parte, que se rexistra como desconto nos gastos ou como reembolso. Os tíckets longos en varias fotos lense mellor.",
 "s.gross":"Prezos completos",
 "s.grandTotal":"Total xeral",
-"s.onReceipt":"no tícket {tot}"}
+"s.onReceipt":"no tícket {tot}",
+"s.receiptTotal":"Total do tícket",
+"s.receiptTotalHint":"corríxeo se non é correcto",
+"s.dupe":"Parece lido dúas veces: omitido"}

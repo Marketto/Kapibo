@@ -620,4 +620,7 @@
 "news.1130":"Kortingsbonnen: staat er een bon of coupon op het kassabon, dan blijven de artikelen op volle prijs en is de bon een aparte regel, te boeken als korting op uitgaven of als terugbetaling. Lange kassabonnen in meerdere foto's worden beter gelezen.",
 "s.gross":"Volle prijzen",
 "s.grandTotal":"Eindtotaal",
-"s.onReceipt":"op de bon {tot}"}
+"s.onReceipt":"op de bon {tot}",
+"s.receiptTotal":"Totaal op de bon",
+"s.receiptTotalHint":"pas aan als het niet klopt",
+"s.dupe":"Lijkt twee keer gelezen: weggelaten"}

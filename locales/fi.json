@@ -620,4 +620,7 @@
 "news.1130":"Alennuskupongit: jos kuitissa on kuponki, tuotteet pysyvät täyteen hintaan ja kuponki on oma rivinsä, joka kirjataan menojen alennuksena tai hyvityksenä. Useamman kuvan pitkät kuitit luetaan paremmin.",
 "s.gross":"Täydet hinnat",
 "s.grandTotal":"Kokonaissumma",
-"s.onReceipt":"kuitissa {tot}"}
+"s.onReceipt":"kuitissa {tot}",
+"s.receiptTotal":"Kuitin loppusumma",
+"s.receiptTotalHint":"korjaa, jos se on väärin",
+"s.dupe":"Näyttää luetulta kahdesti: jätetty pois"}

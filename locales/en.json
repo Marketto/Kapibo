@@ -620,4 +620,7 @@
 "news.1130":"Discount vouchers: if the receipt has a voucher or coupon, items stay at full price and the voucher is a separate line, to record as a discount on expenses or as a refund. Long receipts in several photos are read better.",
 "s.gross":"Full prices",
 "s.grandTotal":"Grand total",
-"s.onReceipt":"on the receipt {tot}"}
+"s.onReceipt":"on the receipt {tot}",
+"s.receiptTotal":"Receipt total",
+"s.receiptTotalHint":"fix it if it's wrong",
+"s.dupe":"Looks read twice: left out"}

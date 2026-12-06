@@ -620,4 +620,7 @@
 "news.1130":"Deskontu-bonuak: txartelak bonu edo kupoi bat badu, artikuluak prezio osoan geratzen dira eta bonua lerro bereizia da, gastuen deskontu gisa edo itzulketa gisa erregistratzeko. Argazki askotako txartel luzeak hobeto irakurtzen dira.",
 "s.gross":"Prezio osoak",
 "s.grandTotal":"Guztira",
-"s.onReceipt":"txartelean {tot}"}
+"s.onReceipt":"txartelean {tot}",
+"s.receiptTotal":"Txartelaren guztira",
+"s.receiptTotalHint":"zuzendu oker badago",
+"s.dupe":"Bi aldiz irakurria dirudi: kanpoan utzi da"}

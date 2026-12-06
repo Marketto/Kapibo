@@ -752,6 +752,7 @@ function reviewReceipt() {
     <div id="rItems">${r.items.map(itemRow).join("")}</div>
     <button class="btn soft small" id="rAdd" type="button">${ic("plus")} ${t("s.addLine")}</button>
     <label class="f">${ic("ticket")} ${t("s.vouchersPaid")}<input id="rVouch" inputmode="decimal" value="${r.vouchers ? fmtNum(r.vouchers, locale()) : ""}"></label>
+    <label class="f">${ic("receipt")} ${t("s.receiptTotal")} <span class="hint">${t("s.receiptTotalHint")}</span><input id="rTotal" inputmode="decimal" placeholder="0,00" value="${r.total != null ? fmtNum(r.total, locale()) : ""}"></label>
     <label class="f">${ic("coin")} ${t("s.coupon")} <span class="hint">${t("s.couponHint")}</span><input id="rCoupon" inputmode="decimal" placeholder="0,00" value="${cp ? fmtNum(cp, locale()) : ""}"></label>
     ${cp ? `<div class="seg" role="group" aria-label="${esc(t("s.couponAs"))}">${["disc", "refund"].map(m => `<button type="button" class="chip" data-coupon="${m}" aria-pressed="${(r.couponAs || "disc") === m}">${t(m === "disc" ? "s.couponDisc" : "s.couponRefund")}</button>`).join("")}</div>` : ""}
     <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${t("s.gross")} <b>${money(sum)}</b><br>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p><b>${t("s.selected", { n: on.length, sum: money(round2(sum - cp)) })}</b></p>
@@ -761,7 +762,7 @@ function reviewReceipt() {
 const itemRow = it => `<div class="ritem ${it.on ? "" : "off"}" data-i="${it.i}">
   <input type="checkbox" class="chk" ${it.on ? "checked" : ""} aria-label="${esc(t("s.include", { name: it.name }))}">
   <input class="inp" data-f="name" value="${esc(it.name)}" aria-label="${esc(t("s.itemName"))}">
-  <input class="inp" data-f="amount" inputmode="decimal" value="${fmtNum(it.amount, locale())}" aria-label="${esc(t("e.amount"))}">
+  <input class="inp" data-f="amount" inputmode="decimal" value="${fmtNum(it.amount, locale())}" aria-label="${esc(t("e.amount"))}">${it.dupe ? `<small class="warn-txt">${t("s.dupe")}</small>` : ""}
   <div class="chips qcats" role="group" aria-label="${esc(t("s.catsFor", { name: it.name }))}">${it.qty > 1 ? `<span class="chip qty" title="${esc(t("s.qty"))}">×${fmtNum(it.qty, locale(), 3)}</span>` : ""}${[...it.cats.filter(c => !QUICK_CATS.includes(c)), ...QUICK_CATS].map(c => { const k = catById(c), on = it.cats.includes(c); return `<button type="button" class="chip${on ? "" : " ghost ico"}" data-cat-quick="${c}" aria-pressed="${on}" title="${esc(cname(k))}" aria-label="${esc(cname(k))}">${catIcon(k)}${on ? " " + esc(cname(k)) : ""}</button>`; }).join("")}
   <button type="button" class="chip add" data-cat-edit aria-label="${esc(t("s.changeCat"))}">${ic("edit")}</button></div></div>`;
 // categorie a portata di tocco sotto ogni voce: quelle di una spesa al supermercato
@@ -793,6 +794,10 @@ function bindReceipt() {
   $("#rDate").onchange = e => (r.date = e.target.value);
   $("#rStore").onchange = e => (r.store = e.target.value);
   $("#rVouch").onchange = e => (r.vouchers = num(e.target.value) || 0);
+  // totale scritto a mano: buono e voci doppie ricalcolati
+  $("#rTotal").onchange = async e => { const v = num(e.target.value); r.total = v > 0 ? round2(v) : null;
+    if (r.couponRate != null || r.couponAmt > 0) { const { recalcCoupon } = await import("./parsers/receipt.js"); const x = recalcCoupon(r); r.items = x.items; r.couponAmt = x.couponAmt; r.sum = x.sum; }
+    refresh(); };
   $("#rCoupon").onchange = e => { const v = num(e.target.value); r.couponAmt = v > 0 ? round2(v) : 0; refresh(); };
   document.querySelectorAll("[data-coupon]").forEach(b => (b.onclick = () => { r.couponAs = b.dataset.coupon; refresh(); }));
   $("#rSave").onclick = saveReceipt;

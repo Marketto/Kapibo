@@ -620,4 +620,7 @@
 "news.1130":"Bony rabatowe: jeśli paragon ma bon lub kupon, pozycje zostają w pełnej cenie, a bon jest osobną linią, zapisywaną jako zniżka od wydatków lub zwrot. Długie paragony na kilku zdjęciach są lepiej odczytywane.",
 "s.gross":"Pełne ceny",
 "s.grandTotal":"Suma całkowita",
-"s.onReceipt":"na paragonie {tot}"}
+"s.onReceipt":"na paragonie {tot}",
+"s.receiptTotal":"Suma na paragonie",
+"s.receiptTotalHint":"popraw, jeśli jest błędna",
+"s.dupe":"Wygląda na odczytane dwa razy: pominięto"}

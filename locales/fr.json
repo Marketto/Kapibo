@@ -620,4 +620,7 @@
 "news.1130":"Bons de réduction : si le ticket a un bon ou un coupon, les articles restent au prix plein et le bon est une ligne à part, à enregistrer comme remise sur les dépenses ou comme remboursement. Les longs tickets en plusieurs photos sont mieux lus.",
 "s.gross":"Prix pleins",
 "s.grandTotal":"Total général",
-"s.onReceipt":"sur le ticket {tot}"}
+"s.onReceipt":"sur le ticket {tot}",
+"s.receiptTotal":"Total du ticket",
+"s.receiptTotalHint":"corrige-le s'il est faux",
+"s.dupe":"Semble lu deux fois : écarté"}

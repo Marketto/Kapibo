@@ -620,4 +620,7 @@
 "news.1130":"Bonovi za popust: ako račun ima bon ili kupon, stavke ostaju po punoj ceni, a bon je zasebna linija, koja se evidentira kao popust na troškove ili povraćaj. Dugi računi na više fotografija čitaju se bolje.",
 "s.gross":"Pune cene",
 "s.grandTotal":"Ukupno",
-"s.onReceipt":"na računu {tot}"}
+"s.onReceipt":"na računu {tot}",
+"s.receiptTotal":"Ukupno na računu",
+"s.receiptTotalHint":"ispravi ako nije tačno",
+"s.dupe":"Izgleda pročitano dvaput: izostavljeno"}

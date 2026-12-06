@@ -620,4 +620,7 @@
 "news.1130":"Slevové poukazy: pokud má účtenka poukaz nebo kupón, položky zůstanou v plné ceně a poukaz je samostatný řádek, který se zapíše jako sleva z výdajů nebo jako vrácení. Dlouhé účtenky z více fotek se čtou lépe.",
 "s.gross":"Plné ceny",
 "s.grandTotal":"Celkem",
-"s.onReceipt":"na účtence {tot}"}
+"s.onReceipt":"na účtence {tot}",
+"s.receiptTotal":"Celkem na účtence",
+"s.receiptTotalHint":"oprav, pokud je špatně",
+"s.dupe":"Vypadá načtené dvakrát: vynecháno"}

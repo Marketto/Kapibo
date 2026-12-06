@@ -620,4 +620,7 @@
 "news.1130":"Rabatkuponer: hvis kvitteringen har en kupon, bliver varerne til fuld pris, og kuponen er en separat linje, der kan registreres som rabat på udgifter eller som refusion. Lange kvitteringer i flere fotos læses bedre.",
 "s.gross":"Fuld pris",
 "s.grandTotal":"Samlet total",
-"s.onReceipt":"på kvitteringen {tot}"}
+"s.onReceipt":"på kvitteringen {tot}",
+"s.receiptTotal":"Kvitteringens total",
+"s.receiptTotalHint":"ret den, hvis den er forkert",
+"s.dupe":"Ser ud til at være læst to gange: udeladt"}

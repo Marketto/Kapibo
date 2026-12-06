@@ -620,4 +620,7 @@
 "news.1130":"Rabattkuponger: har kvitteringen en kupong, blir varene til full pris og kupongen en egen linje, som registreres som rabatt på utgifter eller refusjon. Lange kvitteringer på flere bilder leses bedre.",
 "s.gross":"Full pris",
 "s.grandTotal":"Samlet total",
-"s.onReceipt":"på kvitteringen {tot}"}
+"s.onReceipt":"på kvitteringen {tot}",
+"s.receiptTotal":"Kvitteringens total",
+"s.receiptTotalHint":"rett den hvis den er feil",
+"s.dupe":"Ser ut til å være lest to ganger: utelatt"}

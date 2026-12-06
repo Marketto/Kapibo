@@ -620,4 +620,7 @@
 "news.1130":"Rabattkuponger: har kvittot en kupong blir varorna kvar till fullt pris och kupongen en egen rad, som bokförs som rabatt på utgifter eller återbetalning. Långa kvitton på flera bilder läses bättre.",
 "s.gross":"Fullpris",
 "s.grandTotal":"Totalsumma",
-"s.onReceipt":"på kvittot {tot}"}
+"s.onReceipt":"på kvittot {tot}",
+"s.receiptTotal":"Kvittots total",
+"s.receiptTotalHint":"rätta om den är fel",
+"s.dupe":"Verkar läst två gånger: utelämnad"}

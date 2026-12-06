@@ -620,4 +620,7 @@
 "news.1130":"Kupona zbritjeje: nëse fatura ka kupon, artikujt mbeten me çmim të plotë dhe kuponi është rresht më vete, për t'u regjistruar si zbritje në shpenzime ose rimbursim. Faturat e gjata në disa foto lexohen më mirë.",
 "s.gross":"Çmime të plota",
 "s.grandTotal":"Totali i përgjithshëm",
-"s.onReceipt":"në faturë {tot}"}
+"s.onReceipt":"në faturë {tot}",
+"s.receiptTotal":"Totali i faturës",
+"s.receiptTotalHint":"korrigjoje nëse është gabim",
+"s.dupe":"Duket i lexuar dy herë: lënë jashtë"}

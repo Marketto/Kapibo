@@ -620,4 +620,7 @@
 "news.1130":"Kedvezményes utalványok: ha a nyugtán utalvány vagy kupon van, a tételek teljes áron maradnak, az utalvány külön sor, amelyet kiadási kedvezményként vagy visszatérítésként rögzíthetsz. A több fotós hosszú nyugták jobban olvashatók.",
 "s.gross":"Teljes árak",
 "s.grandTotal":"Végösszeg",
-"s.onReceipt":"a nyugtán {tot}"}
+"s.onReceipt":"a nyugtán {tot}",
+"s.receiptTotal":"Nyugta végösszege",
+"s.receiptTotalHint":"javítsd, ha hibás",
+"s.dupe":"Kétszer olvasottnak tűnik: kihagyva"}

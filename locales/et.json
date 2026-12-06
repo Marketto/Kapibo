@@ -620,4 +620,7 @@
 "news.1130":"Allahindluskupongid: kui tšekil on kupong, jäävad kaubad täishinda ja kupong on eraldi rida, mille saab salvestada kulude allahindlusena või tagasimaksena. Pikad tšekid mitmel fotol loetakse paremini.",
 "s.gross":"Täishinnad",
 "s.grandTotal":"Kogusumma",
-"s.onReceipt":"tšekil {tot}"}
+"s.onReceipt":"tšekil {tot}",
+"s.receiptTotal":"Tšeki kogusumma",
+"s.receiptTotalHint":"paranda, kui on vale",
+"s.dupe":"Näib loetud kaks korda: välja jäetud"}

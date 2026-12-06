@@ -620,4 +620,7 @@
 "news.1130":"Afsláttarmiðar: ef kvittunin er með afsláttarmiða haldast vörurnar á fullu verði og miðinn er sérstök lína, skráð sem afsláttur af útgjöldum eða endurgreiðsla. Langar kvittanir á nokkrum myndum lesast betur.",
 "s.gross":"Fullt verð",
 "s.grandTotal":"Heildarupphæð",
-"s.onReceipt":"á kvittuninni {tot}"}
+"s.onReceipt":"á kvittuninni {tot}",
+"s.receiptTotal":"Heildarupphæð kvittunar",
+"s.receiptTotalHint":"lagaðu ef hún er röng",
+"s.dupe":"Virðist lesið tvisvar: sleppt"}

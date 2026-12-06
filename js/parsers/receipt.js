@@ -55,16 +55,31 @@ export function splitCoupon(r) {
   // buono su ogni voce (una riga-buono per voce): ogni sconto letto è il buono, anche se la parola si è letta male
   const each = (r.couponLines || 0) >= r.items.length * 0.8, isC = x => x.discount > 0 && (x.coupon || each);
   const items = r.items.map(x => isC(x) ? { ...x, amount: round2(x.amount + x.discount), discount: undefined, coupon: undefined } : x);
-  const gross = round2(items.reduce((a, b) => a + b.amount, 0)), read = round2(r.items.reduce((a, x) => a + (isC(x) ? x.discount : 0), 0));
-  let d = r.total != null && r.total < gross && gross - r.total <= gross * 0.35 ? round2(gross - r.total) : read;
-  // stima dalla percentuale dei buoni letti: se la differenza col totale è lontana (voci in più o in meno), vale la stima
-  { const w = r.items.filter(isC), rates = w.map(x => x.discount / (x.amount + x.discount)), rate = rates.reduce((a, b) => a + b, 0) / (rates.length || 1);
-    if (w.length >= 2 && (r.couponLines || 0) >= items.length * 0.8 && !rates.some(q => Math.abs(q - rate) > Math.max(0.006, rate * 0.12))) {
-      const est = round2(r.items.reduce((a, x) => a + (isC(x) ? x.discount : x.amount * rate), 0));
-      if (d !== read ? Math.abs(d - est) > Math.max(0.5, est * 0.3) : r.total == null) d = est;
-    } }
-  if (!(d > 0)) return r;
-  return { ...r, items, sum: gross, couponAmt: d };
+  const read = round2(r.items.reduce((a, x) => a + (isC(x) ? x.discount : 0), 0));
+  // percentuale del buono, se è la stessa su ogni voce (OVS): serve a stimarlo dove lo sconto non si è letto
+  const w = r.items.filter(isC), rates = w.map(x => x.discount / (x.amount + x.discount)), rt = rates.reduce((a, b) => a + b, 0) / (rates.length || 1);
+  const rate = w.length >= 2 && each && !rates.some(q => Math.abs(q - rt) > Math.max(0.006, rt * 0.12)) ? rt : null;
+  const out = recalcCoupon({ ...r, items, couponRate: rate, couponRead: read });
+  return out.couponAmt > 0 ? out : r;
+}
+/**
+ * Buono e voci doppie da prezzi pieni e totale (anche quando il totale lo scrive chi controlla lo scontrino):
+ * buono = prezzi pieni − totale se torna con la percentuale del buono (±30%), altrimenti la stima con la percentuale;
+ * se avanza ancora quanto una voce che ha un doppione identico, quella voce si toglie (on: false), da ricontrollare.
+ */
+export function recalcCoupon(r) {
+  const items = r.items.map(x => (x.dupe ? { ...x, on: true, dupe: undefined } : x)), on = items.filter(x => x.on !== false), gross = round2(on.reduce((a, b) => a + b.amount, 0));
+  const rate = r.couponRate, est = rate ? round2(on.reduce((a, x) => a + x.amount * rate, 0)) : null, T = r.total;
+  let d = T != null && T < gross && gross - T <= gross * 0.35 ? round2(gross - T) : est ?? r.couponRead ?? r.couponAmt ?? 0;
+  if (est != null && T != null && Math.abs(d - est) > Math.max(0.5, est * 0.3)) {
+    d = est; const excess = round2(gross - est - T), key = n => String(n || "").toLowerCase().replace(/[^\p{L}]/gu, "");
+    // voce letta due volte (giunta tra le foto): il suo prezzo netto è proprio l'avanzo e ha un gemello identico
+    const twin = x => items.some(y => y !== x && y.on !== false && Math.abs(y.amount - x.amount) < 0.005 && ((x.ean && y.ean && eanNear(x.ean, y.ean)) || lcs(key(x.name), key(y.name)) >= Math.min(key(x.name).length, key(y.name).length) * 0.6));
+    const cand = [...on].reverse().find(x => Math.abs(round2(x.amount * (1 - rate)) - excess) <= 0.03 && twin(x));
+    if (cand) { cand.on = false; cand.dupe = 1; const g2 = round2(gross - cand.amount); d = round2(g2 - T); }
+  }
+  const g = round2(items.filter(x => x.on !== false).reduce((a, b) => a + b.amount, 0));
+  return { ...r, items, sum: g, couponAmt: d > 0 ? round2(d) : 0 };
 }
 // due codici a barre letti dall'OCR: uguali se differiscono al più in 1 cifra (stessa lunghezza) o uno contiene l'altro
 export const eanNear = (a, b) => { if (a === b) return true; if (a.length === b.length) { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d <= 1; } return Math.min(a.length, b.length) >= 12 && (a.includes(b) || b.includes(a)); };

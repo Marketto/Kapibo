@@ -620,4 +620,7 @@
 "news.1130":"Vals de descompte: si el tiquet té un val o un cupó, els articles es queden a preu complet i el val és una línia a part, que es registra com a descompte a les despeses o com a reemborsament. Els tiquets llargs en diverses fotos es llegeixen millor.",
 "s.gross":"Preus complets",
 "s.grandTotal":"Total general",
-"s.onReceipt":"al tiquet {tot}"}
+"s.onReceipt":"al tiquet {tot}",
+"s.receiptTotal":"Total del tiquet",
+"s.receiptTotalHint":"corregeix-lo si no és correcte",
+"s.dupe":"Sembla llegit dues vegades: deixat fora"}

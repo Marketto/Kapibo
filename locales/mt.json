@@ -620,4 +620,7 @@
 "news.1130":"Vawċers ta' skont: jekk l-irċevuta jkollha vawċer jew kupun, l-oġġetti jibqgħu bil-prezz sħiħ u l-vawċer ikun linja separata, biex tirreġistra bħala skont fuq in-nefqa jew rifużjoni. Irċevuti twal f'diversi ritratti jinqraw aħjar.",
 "s.gross":"Prezzijiet sħaħ",
 "s.grandTotal":"Total ġenerali",
-"s.onReceipt":"fuq l-irċevuta {tot}"}
+"s.onReceipt":"fuq l-irċevuta {tot}",
+"s.receiptTotal":"Total tal-irċevuta",
+"s.receiptTotalHint":"iddawwar jekk hu żbaljat",
+"s.dupe":"Jidher li nqara darbtejn: tħalla barra"}
