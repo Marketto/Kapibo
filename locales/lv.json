@@ -623,4 +623,6 @@
 "s.onReceipt":"čekā {tot}",
 "s.receiptTotal":"Čeka summa",
 "s.receiptTotalHint":"labo, ja nav pareiza",
-"s.dupe":"Izskatās nolasīts divreiz: izlaists"}
+"s.dupe":"Izskatās nolasīts divreiz: izlaists",
+"s.copyText":"Kopēt tekstu",
+"s.copied":"Teksts nokopēts"}

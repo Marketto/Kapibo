@@ -623,4 +623,6 @@
 "s.onReceipt":"on the receipt {tot}",
 "s.receiptTotal":"Receipt total",
 "s.receiptTotalHint":"fix it if it's wrong",
-"s.dupe":"Looks read twice: left out"}
+"s.dupe":"Looks read twice: left out",
+"s.copyText":"Copy the text",
+"s.copied":"Text copied"}

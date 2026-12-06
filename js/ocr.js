@@ -53,6 +53,37 @@ export function reset() {
 function touch() { if (sharedW) return window.Scansione?.ocrTouch(); clearTimeout(idle); idle = setTimeout(async () => { if (worker) { const w = worker; worker = null; workerKey = ""; (await w).terminate(); } }, 60000); }
 
 /** OCR di un'immagine (File/Blob/canvas). mode "digits" per i contatori. */
+/**
+ * Totale dello scontrino riletto da vicino: per ogni riga con «Totale», «Pagamento», «Importo pagato» si ritaglia la
+ * metà destra (con la riga sopra: le cifre a destra sono spesso più in alto), ingrandita, letta solo con cifre.
+ * Ritorna gli importi trovati (lo stesso totale è stampato più volte: chi lo usa tiene il più ripetuto).
+ */
+export async function readTotal(cv, lines, opts = {}) {
+  const txt = l => l.words.map(w => w.text).join(" "), kw = /total|pagament|importo|pagato|contanti|bancomat/i;
+  const rows = (lines || []).filter(l => l.bbox && kw.test(txt(l)) && !/subtot/i.test(txt(l)));
+  // dal primo «Totale/Pagamento» in giù: tutta la colonna degli importi del fondo (totale, pagato, dettaglio pagamenti);
+  // parole non lette: l'ultimo terzo del foglio
+  const all = (lines || []).filter(l => l.bbox), hs = (rows.length ? rows : all).map(l => l.bbox.y1 - l.bbox.y0).sort((a, b) => a - b), h = Math.max(12, hs[hs.length >> 1] || 30);
+  const y0 = rows.length ? Math.max(0, Math.round(rows[0].bbox.y0 - h * 2)) : Math.round(cv.height * 0.62);
+  const y1 = rows.length ? Math.min(cv.height, Math.round(Math.max(rows[rows.length - 1].bbox.y1 + h, y0 + h * 16))) : cv.height, x0 = Math.round(cv.width * 0.55), out = [];
+  for (const kk of [1.6, 2.2]) {
+    // margine bianco intorno: le cifre attaccate al bordo del ritaglio (bordo della carta) Tesseract le perde
+    const k = Math.min(3, Math.max(1.2, kk * 30 / h)), pad = Math.round(h * k * 0.8), c = document.createElement("canvas"); c.width = Math.round((cv.width - x0) * k) + pad * 2; c.height = Math.round((y1 - y0) * k) + pad * 2;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, x0, y0, cv.width - x0, y1 - y0, pad, pad, c.width - pad * 2, c.height - pad * 2);
+    const r = await recognizeOne(c, { ...opts, mode: "digits", dpsm: "6" });
+    for (const m of r.text.matchAll(/(\d{1,4})[.,](\d{2})(?!\d)/g)) out.push(+(m[1] + "." + m[2]));
+  }
+  return out;
+}
+/**
+ * Totale dalla foto intera, senza il ritaglio sui bordi della carta: gli importi in fondo stanno spesso sul bordo
+ * destro arricciato e il ritaglio ne taglia l'ultima cifra («87,8»). Lettura della foto, poi `readTotal`.
+ */
+export async function readTotalPhoto(file, opts = {}) {
+  await scansione(); const raw = await toCanvas(file, 2600), v = variant(raw, Math.min(1.6, Math.max(1, 1400 / raw.width)));
+  const o = await recognizeOne(v, { ...opts, psm: "6" });
+  return readTotal(v, o.lines, opts);
+}
 /** Fasce bianche piene dentro un foglio alto (pezzi uniti con uno stacco): con psm 6/4 Tesseract si ferma lì e il resto
  *  si perde. Restituisce i tagli [y0,y1) dei pezzi con testo. */
 export function whiteSplits(cv, minGap = 12) {
@@ -91,10 +122,10 @@ export async function recognize(src, opts = {}) {
   }
   return out;
 }
-async function recognizeOne(src, { lang = "eng", mode = "text", onStatus, scale = 1, psm = "6" } = {}) {
+async function recognizeOne(src, { lang = "eng", mode = "text", onStatus, scale = 1, psm = "6", dpsm = "7" } = {}) {
   const cv = src instanceof HTMLCanvasElement ? src : await prepare(src, mode, scale);
   const w = await getWorker(lang, onStatus);
-  await w.setParameters(mode === "digits" ? { tessedit_char_whitelist: "0123456789.,", tessedit_pageseg_mode: "7" } : { tessedit_char_whitelist: "", tessedit_pageseg_mode: psm, preserve_interword_spaces: "1" });
+  await w.setParameters(mode === "digits" ? { tessedit_char_whitelist: "0123456789.,", tessedit_pageseg_mode: dpsm } : { tessedit_char_whitelist: "", tessedit_pageseg_mode: psm, preserve_interword_spaces: "1" });
   const r = await w.recognize(cv, {}, { text: true, blocks: mode !== "digits" });
   if (mode === "digits") await w.setParameters({ tessedit_char_whitelist: "" });
   touch();

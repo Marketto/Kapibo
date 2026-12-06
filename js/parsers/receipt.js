@@ -81,6 +81,21 @@ export function recalcCoupon(r) {
   const g = round2(items.filter(x => x.on !== false).reduce((a, b) => a + b.amount, 0));
   return { ...r, items, sum: g, couponAmt: d > 0 ? round2(d) : 0 };
 }
+/**
+ * Totale tra più letture (la riga del totale, i totali riletti da vicino): 5 e 9, 6 e 8 si scambiano. Vince il valore
+ * più ripetuto tra quelli vicini a quanto ci si aspetta dalle voci (somma netta, o prezzi pieni meno il buono stimato);
+ * a parità, il più vicino all'atteso. Un valore entro 3 centesimi dall'atteso vince comunque.
+ */
+export function chooseTotal(r, cands) {
+  const vals = [...(cands || []), ...(r.total != null ? [r.total] : [])].filter(x => x > 0); if (!vals.length) return r.total ?? null;
+  const sc = splitCoupon(r), exp = sc.couponAmt > 0 ? round2(sc.sum - sc.couponAmt) : r.sum;
+  if (!(exp > 0)) return r.total ?? null;
+  const c = {}; for (const v of vals) c[v] = (c[v] || 0) + 1;
+  const ok = Object.keys(c).map(Number).filter(v => v >= exp * 0.5 && v <= exp * 1.1);
+  if (!ok.length) return r.total ?? null;
+  const near = ok.filter(v => Math.abs(v - exp) <= 0.03); if (near.length) return near.sort((a, b) => c[b] - c[a])[0];
+  return ok.sort((a, b) => c[b] - c[a] || Math.abs(a - exp) - Math.abs(b - exp))[0];
+}
 // due codici a barre letti dall'OCR: uguali se differiscono al più in 1 cifra (stessa lunghezza) o uno contiene l'altro
 export const eanNear = (a, b) => { if (a === b) return true; if (a.length === b.length) { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d <= 1; } return Math.min(a.length, b.length) >= 12 && (a.includes(b) || b.includes(a)); };
 /** Nomi illeggibili («Cour No2246 Si», «Px»): se un'altra voce ha lo stesso codice a barre e un nome più leggibile, prende quello. */
@@ -99,7 +114,7 @@ const lead0Of = l => /(?:^|[^\d,.])0\d\s?[.,]\s?\d/.test(l);
 function totalFromNear(near) { const c = {}; for (const x of near || []) c[x] = (c[x] || 0) + 1; const t = Object.entries(c).filter(e => e[1] >= 2).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]; return t ? +t[0] : null; }
 // voci finte che la fusione di più letture può far passare: righe di sconto o buono («Ricicliano»), codici IVA o
 // pezzi di quantità («0 Vi», «Xx», «1x»)
-export const junkItem = it => { const n = String(it.name || "").trim(); return (hasAny(n, DISCOUNT) && n.split(/\s+/).length <= 2) || isCoupon(n) || /^ricicl/i.test(n)
+export const junkItem = it => { const n = String(it.name || "").trim(); return (hasAny(n, DISCOUNT) && n.split(/\s+/).length <= 2) || isCoupon(n) || /^\W*\d{6,8}\s?-/.test(n) || /^ricicl/i.test(n)
   || /^\W*\d*\s*(?:v[il1t|]{1,2}[*°te]?|x{1,2})\W*(?:\s\w{1,2})?\W*$/i.test(n) || /^\W*\d+(?:[.,]\d+)?\s*[x×]+\W*$/i.test(n); };
 const isDiscLine = l => /(?:^|\s)[-–]\s?\d+[.,]\d{2}/.test(l) || hasAny(l, DISCOUNT);
 const junk = s => /^\s*\(/.test(s) || (s.match(/[<>©®"“”‘|{}[\]=^~]/g) || []).length >= 2 || (s.match(/\d/g) || []).length >= (s.match(/\p{L}/gu) || []).length;

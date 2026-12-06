@@ -623,4 +623,6 @@
 "s.onReceipt":"no talão {tot}",
 "s.receiptTotal":"Total do talão",
 "s.receiptTotalHint":"corrige se estiver errado",
-"s.dupe":"Parece lido duas vezes: deixado de fora"}
+"s.dupe":"Parece lido duas vezes: deixado de fora",
+"s.copyText":"Copiar o texto",
+"s.copied":"Texto copiado"}

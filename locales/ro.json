@@ -623,4 +623,6 @@
 "s.onReceipt":"pe bon {tot}",
 "s.receiptTotal":"Totalul bonului",
 "s.receiptTotalHint":"corectează-l dacă e greșit",
-"s.dupe":"Pare citit de două ori: omis"}
+"s.dupe":"Pare citit de două ori: omis",
+"s.copyText":"Copiază textul",
+"s.copied":"Text copiat"}

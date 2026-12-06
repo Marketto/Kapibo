@@ -623,4 +623,6 @@
 "s.onReceipt":"kuitissa {tot}",
 "s.receiptTotal":"Kuitin loppusumma",
 "s.receiptTotalHint":"korjaa, jos se on väärin",
-"s.dupe":"Näyttää luetulta kahdesti: jätetty pois"}
+"s.dupe":"Näyttää luetulta kahdesti: jätetty pois",
+"s.copyText":"Kopioi teksti",
+"s.copied":"Teksti kopioitu"}

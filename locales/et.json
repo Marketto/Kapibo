@@ -623,4 +623,6 @@
 "s.onReceipt":"tšekil {tot}",
 "s.receiptTotal":"Tšeki kogusumma",
 "s.receiptTotalHint":"paranda, kui on vale",
-"s.dupe":"Näib loetud kaks korda: välja jäetud"}
+"s.dupe":"Näib loetud kaks korda: välja jäetud",
+"s.copyText":"Kopeeri tekst",
+"s.copied":"Tekst kopeeritud"}

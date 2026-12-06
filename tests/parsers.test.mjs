@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { findChain, fillDiscounts, splitCoupon, recalcCoupon, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
+import { findChain, fillDiscounts, splitCoupon, recalcCoupon, chooseTotal, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -360,4 +360,10 @@ test("buono con una voce doppia: col totale si trova il doppione (prezzo netto =
   assert.equal(r.items.filter(i => i.on !== false).length, 3);
   assert.equal(r.items[3].dupe, 1);
   assert.equal(r.couponAmt, 2);
+});
+
+test("totale tra più letture: «87,89» e «87,85» → vince quello che torna con voci e buono", () => {
+  const r = { coupon: true, couponLines: 3, total: null, sum: 38.1, items: [
+    { name: "Maglia Prova", amount: 19, discount: 1, coupon: 1 }, { name: "Gonna Prova", amount: 9.5, discount: 0.5, coupon: 1 }, { name: "Calze Prova", amount: 10 }] };
+  assert.equal(chooseTotal(r, [38.04, 38.04, 38, 0.02, 0.25]), 38);
 });

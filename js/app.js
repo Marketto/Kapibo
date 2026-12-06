@@ -199,6 +199,8 @@ async function onAction(e) {
       const split = await askGap(r.meter, r.value, r.d); if (split == null) return;
       store.put("readings", { ...r, split }); afterSave({ say: ["reading"] });
     },
+    // testo letto dall'OCR negli appunti (per segnalare una lettura sbagliata)
+    copyRaw: async () => { const tx = scanState?.text || ""; try { await navigator.clipboard.writeText(tx); toast(t("s.copied")); } catch { const r = document.createRange(); const el = $("#rawText"); if (el) { r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } } },
     scanMore: async () => {
       if (!scanState?.res || scanState.busy) return;
       const r = await dialog(t("s.morePart"), `<p class="hint">${esc(t("s.moreHint"))}</p>`, { ok: null, cancel: t("ui.cancel"),
@@ -595,7 +597,7 @@ async function runScan(kind, file, tries, join = null) {
     // (telefono lento, poca memoria), si prosegue con la preparazione di Kapibo invece di aspettare per sempre
     const beat = setInterval(() => { if (gen !== scanGen || !scanState?.busy) return clearInterval(beat); scanTick(); scanState.pct = Math.min(19, (scanState.pct || 3) + 1); $("#scanBar")?.style.setProperty("--w", scanState.pct + "%"); }, 1500);
     // foglio già unito da Schiaccia (scontrino lungo): è già disteso, dritto e pulito, si legge così com'è
-    const pieces = file.sheet ? scanSrcs?.files : null;
+    const pieces = file.sheet ? scanSrcs?.files : null; let lastRead = null;
     const pg = file.sheet ? await ocr.toCanvas(file, 8000) : file.type !== "application/pdf" && kind !== "meter" ? await Promise.race([ocr.page(file), new Promise(r => setTimeout(() => r(null), 90000))]) : null;
     clearInterval(beat);
     if (scanState && gen === scanGen) scanState.phase = "ocr";
@@ -611,7 +613,7 @@ async function runScan(kind, file, tries, join = null) {
       const vote = o => { parsed.push(parseReceipt(o.text || layoutText(o.lines, o.width)), parseReceipt(layoutText(o.lines, o.width))); const ot = orderText(o.lines, o.width); if (ot) parsed.push(parseReceipt(ot)); merged = mergeReceipts(parsed); return merged.total != null && Math.abs(merged.total - merged.sum) < 0.02; };
       const v1 = ocr.variant(pg, k), cuts = file.cuts;
       const steps = [
-        async () => { const o = await ocr.recognize(v1, { lang: lng, onStatus, psm: "6", cuts }); texts.push(o.text); return vote(o); },
+        async () => { const o = await ocr.recognize(v1, { lang: lng, onStatus, psm: "6", cuts }); texts.push(o.text); lastRead = { cv: v1, lines: o.lines }; return vote(o); },
         async () => vote(await ocr.recognize(v1, { lang: lng, onStatus, psm: "4", cuts })),
         // nomi e prezzi in colonne separate, a fasce raddrizzate sui fogli piegati (Schiaccia: Scansione.parole)
         async () => vote(await ocr.words(v1, { lang: lng, columns: [[0, 0.65], [0.55, 1]] })),
@@ -626,7 +628,7 @@ async function runScan(kind, file, tries, join = null) {
       // foglio unito con i conti che non tornano: si leggono anche le foto una per una (pagina di Schiaccia, più nitida
       // del foglio rimpicciolito) e si uniscono le voci; vince il risultato con la somma più vicina al totale
       if (!done && file.sheet && pieces?.length > 1) {
-        const pj = await readPieces(pieces, lng, onStatus, gen); if (!pj) return;
+        const pj = await readPieces(pieces, lng, onStatus, gen); if (!pj) return; lastRead = pj.last || lastRead;
         merged = [merged, mergeReceipts([...parsed, ...pj, ...pj]), mergeReceipts(pj)].sort((a, b) => rScore(b) - rScore(a))[0];
       }
       // i conti non tornano ancora: anche la foto preparata da Kapibo (se il foglio era stato trovato male)
@@ -672,7 +674,7 @@ async function runScan(kind, file, tries, join = null) {
       // pezzi aggiunti uno alla volta e conti che non tornano: tutte le foto rilette una per una e unite (come per il foglio unito)
       const allF = [...(join.files || (join.file ? [join.file] : [])), ...srcFiles].filter(f => f instanceof Blob);
       if (allF.length > 1 && (res.total == null || Math.abs(res.total - res.sum) >= 0.02)) {
-        const { mergeReceipts } = await import("./parsers/receipt.js"), pj = await readPieces(allF, lng, onStatus, gen); if (!pj) return;
+        const { mergeReceipts } = await import("./parsers/receipt.js"), pj = await readPieces(allF, lng, onStatus, gen); if (!pj) return; lastRead = pj.last || lastRead;
         const alt = mergeReceipts(pj); if (alt && rScore(alt) > rScore(res)) { res = { ...alt, store: alt.store || res.store, date: alt.date || res.date }; added = res.items.length - n0; }
       }
       text = join.text + "\n— — —\n" + text; parts = [...(join.parts || (join.url ? [join.url] : [])), ...parts];
@@ -680,7 +682,13 @@ async function runScan(kind, file, tries, join = null) {
       res.date = pr.date || res.date; res.vouchers = res.vouchers || pr.vouchers || 0;
     }
     // buono sconto a parte (OVS «Ricicliamo», coupon): voci a prezzo pieno e il buono come cifra sola
-    if (kind === "receipt" && res) { const { splitCoupon } = await import("./parsers/receipt.js"); res = splitCoupon(res); }
+    if (kind === "receipt" && res) {
+      const { splitCoupon, chooseTotal } = await import("./parsers/receipt.js");
+      // totale assente o che non torna: la colonna degli importi in fondo riletta da vicino, solo cifre; vince il valore
+      // ripetuto che torna con voci e buono
+      if (lastRead && (res.total == null || Math.abs(res.total - res.sum) >= 0.02)) { const ocr = await import("./ocr.js"); const c = await ocr.readTotal(lastRead.cv, lastRead.lines, { lang: lng }).catch(() => []); res = { ...res, total: chooseTotal(res, c) }; }
+      res = splitCoupon(res);
+    }
     scanState = { ...scanState, busy: false, text, res, parts, sheet, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }
     kapi.mood("wow");
@@ -733,7 +741,7 @@ function scanView() {
     ${st.url ? `<img class="preview" src="${st.url}" alt="">` : ""}<p class="muted" id="scanFirst"${st.fresh ? "" : " hidden"}>${t("s.firstTime")}</p><div class="btns">${back}</div></div>`;
   if (st.error) return `<div class="card"><p class="warn">${t("s.error")}</p><div class="btns">${back}${st.file ? `<button class="btn" data-act="scanAgain">${t("s.retrySame")}</button>` : ""}<button class="btn soft" data-act="kind" data-kind="${st.kind}" data-cam="1">${t("s.retry")}</button></div></div>`;
   const body = { receipt: reviewReceipt, payslip: reviewPayslip, statement: reviewStatement, bill: reviewBill, meter: reviewMeter }[st.kind]();
-  return `${body}<div class="card"><details><summary>${t("s.rawText")}</summary><pre style="white-space:pre-wrap;font-size:.8rem">${esc(st.text)}</pre></details>${back}</div>`;
+  return `${body}<div class="card"><details><summary>${t("s.rawText")}</summary><button class="btn soft small" type="button" data-act="copyRaw">${ic("file")} ${t("s.copyText")}</button><pre id="rawText" style="white-space:pre-wrap;font-size:.8rem">${esc(st.text)}</pre></details>${back}</div>`;
 }
 
 function reviewReceipt() {
@@ -755,8 +763,7 @@ function reviewReceipt() {
     <label class="f">${ic("receipt")} ${t("s.receiptTotal")} <span class="hint">${t("s.receiptTotalHint")}</span><input id="rTotal" inputmode="decimal" placeholder="0,00" value="${r.total != null ? fmtNum(r.total, locale()) : ""}"></label>
     <label class="f">${ic("coin")} ${t("s.coupon")} <span class="hint">${t("s.couponHint")}</span><input id="rCoupon" inputmode="decimal" placeholder="0,00" value="${cp ? fmtNum(cp, locale()) : ""}"></label>
     ${cp ? `<div class="seg" role="group" aria-label="${esc(t("s.couponAs"))}">${["disc", "refund"].map(m => `<button type="button" class="chip" data-coupon="${m}" aria-pressed="${(r.couponAs || "disc") === m}">${t(m === "disc" ? "s.couponDisc" : "s.couponRefund")}</button>`).join("")}</div>` : ""}
-    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${t("s.gross")} <b>${money(sum)}</b><br>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p><b>${t("s.selected", { n: on.length, sum: money(round2(sum - cp)) })}</b></p>
-    <p class="big">${t("s.grandTotal")} <b>${money(round2(sum - cp))}</b>${r.total != null ? (Math.abs(round2(sum - cp) - r.total) < 0.02 ? ` ${ic("check")}` : ` <span class="muted">(${t("s.onReceipt", { tot: money(r.total) })})</span>`) : ""}</p></div>
+    <div class="card" style="background:var(--c-bg)"><b>${t("s.summary")}</b>${receiptGroups(on)}${cp ? `<p>${t("s.gross")} <b>${money(sum)}</b><br>${ic("coin")} ${t("s.couponLine")} <b>−${money(cp)}</b></p>` : ""}<p class="big">${t("s.grandTotal")} <small class="muted">(${t("m.items", { n: on.length })})</small> <b>${money(round2(sum - cp))}</b>${r.total != null ? (Math.abs(round2(sum - cp) - r.total) < 0.02 ? ` ${ic("check")}` : ` <span class="muted">(${t("s.onReceipt", { tot: money(r.total) })})</span>`) : ""}</p></div>
     <div class="btns"><button class="btn" id="rSave" ${on.length ? "" : "disabled"}>${ic("check")} ${t("s.addAll", { n: on.length })}</button></div></div>`;
 }
 const itemRow = it => `<div class="ritem ${it.on ? "" : "off"}" data-i="${it.i}">
@@ -828,14 +835,14 @@ function saveReceipt() {
 
 // foto di uno scontrino lungo rilette una per una (pagina di Schiaccia, psm 6 e 4) e unite pezzo dopo pezzo
 async function readPieces(files, lng, onStatus, gen) {
-  const ocr = await import("./ocr.js"), { parseReceipt, joinReceipts } = await import("./parsers/receipt.js"), pages = [], pj = [];
+  const ocr = await import("./ocr.js"), { parseReceipt, joinReceipts } = await import("./parsers/receipt.js"), pages = [], pj = []; let last = null;
   for (const f of files) { if (gen !== scanGen) return null; pages.push(await Promise.race([ocr.page(f), new Promise(r => setTimeout(() => r(null), 90000))]) || await ocr.toCanvas(f, 2600)); }
   for (const psm of ["6", "4"]) {
     let acc = null;
-    for (const pgp of pages) { if (gen !== scanGen) return null; const o = await ocr.recognize(ocr.variant(pgp, Math.min(2, Math.max(1, 1150 / pgp.width))), { lang: lng, onStatus, psm }); scanTick(); const r = parseReceipt(o.text); acc = acc ? joinReceipts(acc, r) : r; }
+    for (const pgp of pages) { if (gen !== scanGen) return null; const v = ocr.variant(pgp, Math.min(2, Math.max(1, 1150 / pgp.width))), o = await ocr.recognize(v, { lang: lng, onStatus, psm }); scanTick(); const r = parseReceipt(o.text); acc = acc ? joinReceipts(acc, r) : r; if (psm === "6" && pgp === pages[pages.length - 1]) last = { cv: v, lines: o.lines }; }
     pj.push(acc);
   }
-  return pj;
+  pj.last = last; return pj;
 }
 // risultato migliore: somma più vicina al totale, poi più voci
 const rScore = r => (r.total != null ? 1000 - Math.abs(r.sum - r.total) * 10 : 0) + r.items.length;

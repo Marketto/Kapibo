@@ -623,4 +623,6 @@
 "s.onReceipt":"na účtenke {tot}",
 "s.receiptTotal":"Celkom na účtenke",
 "s.receiptTotalHint":"oprav, ak je nesprávne",
-"s.dupe":"Vyzerá načítané dvakrát: vynechané"}
+"s.dupe":"Vyzerá načítané dvakrát: vynechané",
+"s.copyText":"Kopírovať text",
+"s.copied":"Text skopírovaný"}

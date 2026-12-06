@@ -623,4 +623,6 @@
 "s.onReceipt":"auf dem Beleg {tot}",
 "s.receiptTotal":"Belegsumme",
 "s.receiptTotalHint":"korrigieren, falls falsch",
-"s.dupe":"Sieht doppelt gelesen aus: weggelassen"}
+"s.dupe":"Sieht doppelt gelesen aus: weggelassen",
+"s.copyText":"Text kopieren",
+"s.copied":"Text kopiert"}

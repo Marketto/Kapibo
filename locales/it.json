@@ -623,4 +623,6 @@
 "s.onReceipt":"sullo scontrino {tot}",
 "s.receiptTotal":"Totale dello scontrino",
 "s.receiptTotalHint":"correggilo se non è giusto",
-"s.dupe":"Sembra letta due volte: tolta"}
+"s.dupe":"Sembra letta due volte: tolta",
+"s.copyText":"Copia il testo",
+"s.copied":"Testo copiato"}

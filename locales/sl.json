@@ -623,4 +623,6 @@
 "s.onReceipt":"na računu {tot}",
 "s.receiptTotal":"Skupaj na računu",
 "s.receiptTotalHint":"popravi, če ni prav",
-"s.dupe":"Videti prebrano dvakrat: izpuščeno"}
+"s.dupe":"Videti prebrano dvakrat: izpuščeno",
+"s.copyText":"Kopiraj besedilo",
+"s.copied":"Besedilo kopirano"}

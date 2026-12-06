@@ -623,4 +623,6 @@
 "s.onReceipt":"på kvitteringen {tot}",
 "s.receiptTotal":"Kvitteringens total",
 "s.receiptTotalHint":"rett den hvis den er feil",
-"s.dupe":"Ser ut til å være lest to ganger: utelatt"}
+"s.dupe":"Ser ut til å være lest to ganger: utelatt",
+"s.copyText":"Kopier teksten",
+"s.copied":"Tekst kopiert"}

@@ -623,4 +623,6 @@
 "s.onReceipt":"en el ticket {tot}",
 "s.receiptTotal":"Total del ticket",
 "s.receiptTotalHint":"corrígelo si no es correcto",
-"s.dupe":"Parece leído dos veces: omitido"}
+"s.dupe":"Parece leído dos veces: omitido",
+"s.copyText":"Copiar el texto",
+"s.copied":"Texto copiado"}

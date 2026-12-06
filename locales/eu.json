@@ -623,4 +623,6 @@
 "s.onReceipt":"txartelean {tot}",
 "s.receiptTotal":"Txartelaren guztira",
 "s.receiptTotalHint":"zuzendu oker badago",
-"s.dupe":"Bi aldiz irakurria dirudi: kanpoan utzi da"}
+"s.dupe":"Bi aldiz irakurria dirudi: kanpoan utzi da",
+"s.copyText":"Kopiatu testua",
+"s.copied":"Testua kopiatu da"}

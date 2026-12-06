@@ -623,4 +623,6 @@
 "s.onReceipt":"um Bong {tot}",
 "s.receiptTotal":"Bongsumm",
 "s.receiptTotalHint":"korrigéier se, wann se falsch ass",
-"s.dupe":"Gesäit zweemol gelies aus: ausgeloss"}
+"s.dupe":"Gesäit zweemol gelies aus: ausgeloss",
+"s.copyText":"Text kopéieren",
+"s.copied":"Text kopéiert"}

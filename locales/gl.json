@@ -623,4 +623,6 @@
 "s.onReceipt":"no tícket {tot}",
 "s.receiptTotal":"Total do tícket",
 "s.receiptTotalHint":"corríxeo se non é correcto",
-"s.dupe":"Parece lido dúas veces: omitido"}
+"s.dupe":"Parece lido dúas veces: omitido",
+"s.copyText":"Copiar o texto",
+"s.copied":"Texto copiado"}

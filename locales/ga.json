@@ -623,4 +623,6 @@
 "s.onReceipt":"ar an admháil {tot}",
 "s.receiptTotal":"Iomlán na admhála",
 "s.receiptTotalHint":"ceartaigh é má tá sé mícheart",
-"s.dupe":"Is cosúil go léadh dhá uair é: fágtha ar lár"}
+"s.dupe":"Is cosúil go léadh dhá uair é: fágtha ar lár",
+"s.copyText":"Cóipeáil an téacs",
+"s.copied":"Cóipeáladh an téacs"}

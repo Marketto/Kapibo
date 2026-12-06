@@ -623,4 +623,6 @@
 "s.onReceipt":"čekyje {tot}",
 "s.receiptTotal":"Čekio suma",
 "s.receiptTotalHint":"pataisyk, jei neteisinga",
-"s.dupe":"Atrodo, nuskaityta du kartus: praleista"}
+"s.dupe":"Atrodo, nuskaityta du kartus: praleista",
+"s.copyText":"Kopijuoti tekstą",
+"s.copied":"Tekstas nukopijuotas"}

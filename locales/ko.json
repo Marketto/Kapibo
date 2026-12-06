@@ -623,4 +623,6 @@
 "s.onReceipt":"영수증 {tot}",
 "s.receiptTotal":"영수증 합계",
 "s.receiptTotalHint":"틀리면 수정하세요",
-"s.dupe":"두 번 읽힌 듯해서 제외했어요"}
+"s.dupe":"두 번 읽힌 듯해서 제외했어요",
+"s.copyText":"텍스트 복사",
+"s.copied":"텍스트를 복사했어요"}

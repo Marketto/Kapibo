@@ -623,4 +623,6 @@
 "s.onReceipt":"fişte {tot}",
 "s.receiptTotal":"Fiş toplamı",
 "s.receiptTotalHint":"yanlışsa düzelt",
-"s.dupe":"İki kez okunmuş gibi: dışarıda bırakıldı"}
+"s.dupe":"İki kez okunmuş gibi: dışarıda bırakıldı",
+"s.copyText":"Metni kopyala",
+"s.copied":"Metin kopyalandı"}

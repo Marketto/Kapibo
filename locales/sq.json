@@ -623,4 +623,6 @@
 "s.onReceipt":"në faturë {tot}",
 "s.receiptTotal":"Totali i faturës",
 "s.receiptTotalHint":"korrigjoje nëse është gabim",
-"s.dupe":"Duket i lexuar dy herë: lënë jashtë"}
+"s.dupe":"Duket i lexuar dy herë: lënë jashtë",
+"s.copyText":"Kopjo tekstin",
+"s.copied":"Teksti u kopjua"}

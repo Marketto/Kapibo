@@ -623,4 +623,6 @@
 "s.onReceipt":"fuq l-irċevuta {tot}",
 "s.receiptTotal":"Total tal-irċevuta",
 "s.receiptTotalHint":"iddawwar jekk hu żbaljat",
-"s.dupe":"Jidher li nqara darbtejn: tħalla barra"}
+"s.dupe":"Jidher li nqara darbtejn: tħalla barra",
+"s.copyText":"Ikkopja t-test",
+"s.copied":"Test ikkupjat"}

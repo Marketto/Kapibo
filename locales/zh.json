@@ -623,4 +623,6 @@
 "s.onReceipt":"小票上 {tot}",
 "s.receiptTotal":"小票总额",
 "s.receiptTotalHint":"不对就改一下",
-"s.dupe":"似乎读了两次:已略过"}
+"s.dupe":"似乎读了两次:已略过",
+"s.copyText":"复制文本",
+"s.copied":"文本已复制"}

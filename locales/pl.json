@@ -623,4 +623,6 @@
 "s.onReceipt":"na paragonie {tot}",
 "s.receiptTotal":"Suma na paragonie",
 "s.receiptTotalHint":"popraw, jeśli jest błędna",
-"s.dupe":"Wygląda na odczytane dwa razy: pominięto"}
+"s.dupe":"Wygląda na odczytane dwa razy: pominięto",
+"s.copyText":"Kopiuj tekst",
+"s.copied":"Tekst skopiowany"}

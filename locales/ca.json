@@ -623,4 +623,6 @@
 "s.onReceipt":"al tiquet {tot}",
 "s.receiptTotal":"Total del tiquet",
 "s.receiptTotalHint":"corregeix-lo si no és correcte",
-"s.dupe":"Sembla llegit dues vegades: deixat fora"}
+"s.dupe":"Sembla llegit dues vegades: deixat fora",
+"s.copyText":"Copia el text",
+"s.copied":"Text copiat"}

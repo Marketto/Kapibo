@@ -623,4 +623,6 @@
 "s.onReceipt":"op de bon {tot}",
 "s.receiptTotal":"Totaal op de bon",
 "s.receiptTotalHint":"pas aan als het niet klopt",
-"s.dupe":"Lijkt twee keer gelezen: weggelaten"}
+"s.dupe":"Lijkt twee keer gelezen: weggelaten",
+"s.copyText":"Tekst kopiëren",
+"s.copied":"Tekst gekopieerd"}

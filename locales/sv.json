@@ -623,4 +623,6 @@
 "s.onReceipt":"på kvittot {tot}",
 "s.receiptTotal":"Kvittots total",
 "s.receiptTotalHint":"rätta om den är fel",
-"s.dupe":"Verkar läst två gånger: utelämnad"}
+"s.dupe":"Verkar läst två gånger: utelämnad",
+"s.copyText":"Kopiera texten",
+"s.copied":"Text kopierad"}

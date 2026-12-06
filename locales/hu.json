@@ -623,4 +623,6 @@
 "s.onReceipt":"a nyugtán {tot}",
 "s.receiptTotal":"Nyugta végösszege",
 "s.receiptTotalHint":"javítsd, ha hibás",
-"s.dupe":"Kétszer olvasottnak tűnik: kihagyva"}
+"s.dupe":"Kétszer olvasottnak tűnik: kihagyva",
+"s.copyText":"Szöveg másolása",
+"s.copied":"Szöveg másolva"}

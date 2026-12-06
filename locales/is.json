@@ -623,4 +623,6 @@
 "s.onReceipt":"á kvittuninni {tot}",
 "s.receiptTotal":"Heildarupphæð kvittunar",
 "s.receiptTotalHint":"lagaðu ef hún er röng",
-"s.dupe":"Virðist lesið tvisvar: sleppt"}
+"s.dupe":"Virðist lesið tvisvar: sleppt",
+"s.copyText":"Afrita textann",
+"s.copied":"Texti afritaður"}

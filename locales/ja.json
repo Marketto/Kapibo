@@ -623,4 +623,6 @@
 "s.onReceipt":"レシート上 {tot}",
 "s.receiptTotal":"レシート合計",
 "s.receiptTotalHint":"違っていたら直してね",
-"s.dupe":"二重に読み取った可能性があるため除外"}
+"s.dupe":"二重に読み取った可能性があるため除外",
+"s.copyText":"テキストをコピー",
+"s.copied":"コピーしました"}
