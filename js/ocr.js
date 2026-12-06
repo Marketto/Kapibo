@@ -72,7 +72,13 @@ export function whiteSplits(cv, minGap = 12) {
 export async function recognize(src, opts = {}) {
   const { mode = "text" } = opts;
   const cv = src instanceof HTMLCanvasElement ? src : await prepare(src, mode, opts.scale || 1);
-  const cuts = mode !== "digits" && !opts.whole ? whiteSplits(cv) : null;
+  let cuts = mode !== "digits" && !opts.whole ? whiteSplits(cv) : null;
+  // giunte del foglio unito (opts.cuts, frazioni dell'altezza): ogni pezzo si legge da solo
+  if (mode !== "digits" && opts.cuts?.length) {
+    const ys = [0, ...opts.cuts.map(f => Math.round(f * cv.height)), cv.height], out = [];
+    for (let i = 1; i < ys.length; i++) { const parts = (cuts || [[0, cv.height]]).map(([a, b]) => [Math.max(a, ys[i - 1]), Math.min(b, ys[i])]).filter(([a, b]) => b - a >= 40); out.push(...parts); }
+    cuts = out.length > 1 ? out : cuts;
+  }
   if (!cuts) return recognizeOne(cv, opts);
   // un pezzo alla volta, poi testo e righe di nuovo insieme (le righe spostate in basso del loro pezzo)
   const out = { text: "", conf: 0, canvas: cv, lines: [], width: cv.width };
@@ -262,7 +268,9 @@ export async function unisciFoto(files, onStep) {
   const S = await scansione(); if (!S?.unisciFoto) return null;
   // scontrino: foglio più alto che largo (verso più rapido), foto preparate più piccole, più tempo per il verso sui telefoni lenti
   const r = await S.unisciFoto(files, { onStep, alto: true, max: 2400, orientMs: 90000 }); if (!r) return null;
-  const b = await new Promise(res => r.canvas.toBlob(res, "image/jpeg", 0.92)); r.canvas.width = r.canvas.height = 0;
+  const H = r.canvas.height, b = await new Promise(res => r.canvas.toBlob(res, "image/jpeg", 0.92)); r.canvas.width = r.canvas.height = 0;
   if (!b) return null;
-  const f = new File([b], "scontrino-unito.jpg", { type: "image/jpeg", lastModified: Date.now() }); f.sheet = true; return f;
+  const f = new File([b], "scontrino-unito.jpg", { type: "image/jpeg", lastModified: Date.now() }); f.sheet = true;
+  // giunte tra le foto (frazioni dell'altezza): lì la lettura si divide, Tesseract con psm 6 si ferma dove cambia la scala
+  f.cuts = (r.giunte || []).map(g => g.pos / H).filter(x => x > 0.03 && x < 0.97); return f;
 }

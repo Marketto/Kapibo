@@ -609,10 +609,10 @@ async function runScan(kind, file, tries, join = null) {
       // letture in ordine di utilità, ci si ferma appena i conti tornano. Ogni lettura dà tre voti: righe di Tesseract,
       // righe ricostruite dalla posizione dei prezzi, nomi e prezzi abbinati per ordine (carta stropicciata)
       const vote = o => { parsed.push(parseReceipt(o.text || layoutText(o.lines, o.width)), parseReceipt(layoutText(o.lines, o.width))); const ot = orderText(o.lines, o.width); if (ot) parsed.push(parseReceipt(ot)); merged = mergeReceipts(parsed); return merged.total != null && Math.abs(merged.total - merged.sum) < 0.02; };
-      const v1 = ocr.variant(pg, k);
+      const v1 = ocr.variant(pg, k), cuts = file.cuts;
       const steps = [
-        async () => { const o = await ocr.recognize(v1, { lang: lng, onStatus, psm: "6" }); texts.push(o.text); return vote(o); },
-        async () => vote(await ocr.recognize(v1, { lang: lng, onStatus, psm: "4" })),
+        async () => { const o = await ocr.recognize(v1, { lang: lng, onStatus, psm: "6", cuts }); texts.push(o.text); return vote(o); },
+        async () => vote(await ocr.recognize(v1, { lang: lng, onStatus, psm: "4", cuts })),
         // nomi e prezzi in colonne separate, a fasce raddrizzate sui fogli piegati (Schiaccia: Scansione.parole)
         async () => vote(await ocr.words(v1, { lang: lng, columns: [[0, 0.65], [0.55, 1]] })),
         async () => vote(await ocr.recognize(ocr.variant(pg, k * 1.33), { lang: lng, onStatus, psm: "6" })),
