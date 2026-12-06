@@ -683,11 +683,13 @@ async function runScan(kind, file, tries, join = null) {
     }
     // buono sconto a parte (OVS «Ricicliamo», coupon): voci a prezzo pieno e il buono come cifra sola
     if (kind === "receipt" && res) {
-      const { splitCoupon, chooseTotal } = await import("./parsers/receipt.js");
+      const { splitCoupon, chooseTotal, dropDupes } = await import("./parsers/receipt.js");
       // totale assente o che non torna: la colonna degli importi in fondo riletta da vicino, solo cifre; vince il valore
       // ripetuto che torna con voci e buono
       if (lastRead && (res.total == null || Math.abs(res.total - res.sum) >= 0.02)) { const ocr = await import("./ocr.js"); const c = await ocr.readTotal(lastRead.cv, lastRead.lines, { lang: lng }).catch(() => []); res = { ...res, total: chooseTotal(res, c) }; }
       res = splitCoupon(res);
+      // senza buono: voce letta due volte che fa superare il totale proprio del suo prezzo
+      if (!(res.couponAmt > 0)) res = dropDupes(res);
     }
     scanState = { ...scanState, busy: false, text, res, parts, sheet, join: null, url: parts[0] || scanState.url, files: join ? [...(join.files || [join.file]), ...srcFiles] : srcFiles };
     if (kind === "receipt") { prepReceipt(); if (wasTotal) setReceiptMode("total"); }

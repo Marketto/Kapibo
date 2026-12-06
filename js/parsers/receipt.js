@@ -96,6 +96,23 @@ export function chooseTotal(r, cands) {
   const near = ok.filter(v => Math.abs(v - exp) <= 0.03); if (near.length) return near.sort((a, b) => c[b] - c[a])[0];
   return ok.sort((a, b) => c[b] - c[a] || Math.abs(a - exp) - Math.abs(b - exp))[0];
 }
+/**
+ * Voce letta due volte (giunta tra le foto, letture fuse male) per scontrini senza buono: col totale noto, se le voci
+ * superano il totale proprio del prezzo di una voce che ha un gemello (stesso prezzo, nome simile o troncato, stesso
+ * codice a barre), quella voce si toglie (on: false, dupe), da ricontrollare.
+ */
+export function dropDupes(r) {
+  if (!r?.items?.length || r.total == null) return r;
+  const on = r.items.filter(x => x.on !== false), sum = round2(on.reduce((a, b) => a + b.amount, 0)), excess = round2(sum - r.total);
+  if (excess < 0.05) return r;
+  const key = n => String(n || "").toLowerCase().replace(/[^\p{L}]/gu, "");
+  const like = (x, y) => (x.ean && y.ean && eanNear(x.ean, y.ean)) || (() => { const p = key(x.name), q = key(y.name); return p && q && (p.startsWith(q) || q.startsWith(p) || lcs(p, q) >= Math.min(p.length, q.length) * 0.7); })();
+  const twin = x => on.some(y => y !== x && Math.abs(y.amount - x.amount) < 0.005 && like(x, y));
+  const cand = [...on].reverse().find(x => Math.abs(x.amount - excess) < 0.02 && twin(x));
+  if (!cand) return r;
+  const items = r.items.map(x => (x === cand ? { ...x, on: false, dupe: 1 } : x));
+  return { ...r, items, sum: round2(sum - cand.amount) };
+}
 // due codici a barre letti dall'OCR: uguali se differiscono al più in 1 cifra (stessa lunghezza) o uno contiene l'altro
 export const eanNear = (a, b) => { if (a === b) return true; if (a.length === b.length) { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d <= 1; } return Math.min(a.length, b.length) >= 12 && (a.includes(b) || b.includes(a)); };
 /** Nomi illeggibili («Cour No2246 Si», «Px»): se un'altra voce ha lo stesso codice a barre e un nome più leggibile, prende quello. */
@@ -313,7 +330,7 @@ export function mergeReceipts(list) {
   const ok = r => r.total != null && Math.abs(r.total - r.sum) < 0.02;
   const good = list.find(ok); if (good) { const v = good.vouchers || list.find(r => r.vouchers > 0)?.vouchers || 0; return { ...good, vouchers: fixVouchers(v, good.total, list.flatMap(r => r.other || [])) }; }
   const key = n => norm(n).split(" ").filter(w => w.length > 2 && !/\d/.test(w)).slice(0, 3);
-  const sim = (a, b) => { const A = key(a), B = key(b); if (!A.length || !B.length) return 0; const hit = A.filter(w => B.some(v => v === w || (w.length > 4 && v.length > 4 && (v.startsWith(w.slice(0, 4)) || w.startsWith(v.slice(0, 4)))))).length; return hit / Math.max(A.length, B.length); };
+  const sim = (a, b) => { const A = key(a), B = key(b); if (!A.length || !B.length) return 0; const hit = A.filter(w => B.some(v => v === w || (w.length > 4 && v.length > 4 && (v.startsWith(w.slice(0, 4)) || w.startsWith(v.slice(0, 4)))) || (Math.min(w.length, v.length) >= 3 && (v.startsWith(w) || w.startsWith(v))))).length; return hit / Math.max(A.length, B.length); };
   // allineamento (come diff) di ogni lettura sulla lista unita
   const base = [...list].sort((a, b) => b.items.length - a.items.length)[0];
   let slots = base.items.map(it => ({ name: it.name, amts: [it.amount], qty: it.qty, seen: 1, ean: it.ean }));

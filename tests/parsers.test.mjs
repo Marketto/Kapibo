@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, findAmounts } from "../js/money.js";
-import { findChain, fillDiscounts, splitCoupon, recalcCoupon, chooseTotal, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
+import { findChain, fillDiscounts, splitCoupon, recalcCoupon, chooseTotal, dropDupes, parseReceipt, mergeReceipts, joinReceipts } from "../js/parsers/receipt.js";
 import { parsePayslip } from "../js/parsers/payslip.js";
 import { parseStatement } from "../js/parsers/statement.js";
 import { parseBill } from "../js/parsers/bill.js";
@@ -366,4 +366,10 @@ test("totale tra più letture: «87,89» e «87,85» → vince quello che torna 
   const r = { coupon: true, couponLines: 3, total: null, sum: 38.1, items: [
     { name: "Maglia Prova", amount: 19, discount: 1, coupon: 1 }, { name: "Gonna Prova", amount: 9.5, discount: 0.5, coupon: 1 }, { name: "Calze Prova", amount: 10 }] };
   assert.equal(chooseTotal(r, [38.04, 38.04, 38, 0.02, 0.25]), 38);
+});
+
+test("voce doppia senza buono: col totale si toglie quella col gemello (nome troncato), non l'altra uguale di prezzo", () => {
+  const r = dropDupes({ total: 22.85, items: [{ name: "1pk Short Ha Rio Red", amount: 5.95 }, { name: "1pk Short Ha Amber Brown", amount: 5.95 }, { name: "Pk Short Ha Amb", amount: 5.95 }, { name: "Maglia Prova", amount: 10.95 }] });
+  assert.deepEqual(r.items.map(i => i.on !== false), [true, true, false, true]);
+  assert.equal(r.sum, 22.85);
 });
