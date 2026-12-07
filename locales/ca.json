@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"corregeix-lo si no és correcte",
 "s.dupe":"Sembla llegit dues vegades: deixat fora",
 "s.copyText":"Copia el text",
-"s.copied":"Text copiat"}
+"s.copied":"Text copiat",
+"sync.tap":"Toca per sincronitzar: Google demana confirmar l'accés"}

@@ -7,8 +7,10 @@ export const providers = { dropbox: dbx, gdrive: gd };
 export const connected = () => Object.entries(providers).filter(([, p]) => p.isConnected()).map(([k]) => k);
 
 let busy = null;
-export function syncNow(store) {
+/** manual: sincronizzazione chiesta con un tocco, l'unica che può aprire la finestra di accesso di Google. */
+export function syncNow(store, { manual = false } = {}) {
   if (busy) return busy;
+  gd.allowPopup(manual);
   busy = (async () => {
     const res = {};
     for (const name of connected()) {
@@ -24,6 +26,6 @@ export function syncNow(store) {
       }
     }
     return res;
-  })().finally(() => { busy = null; });
+  })().finally(() => { busy = null; gd.allowPopup(false); });
   return busy;
 }

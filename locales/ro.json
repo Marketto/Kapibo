@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"corectează-l dacă e greșit",
 "s.dupe":"Pare citit de două ori: omis",
 "s.copyText":"Copiază textul",
-"s.copied":"Text copiat"}
+"s.copied":"Text copiat",
+"sync.tap":"Atinge pentru sincronizare: Google cere confirmarea accesului"}

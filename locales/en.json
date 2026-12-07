@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"fix it if it's wrong",
 "s.dupe":"Looks read twice: left out",
 "s.copyText":"Copy the text",
-"s.copied":"Text copied"}
+"s.copied":"Text copied",
+"sync.tap":"Tap to sync: Google asks to confirm access"}

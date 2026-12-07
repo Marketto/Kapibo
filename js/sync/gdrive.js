@@ -28,10 +28,16 @@ export async function connect(cid, interactive = true, { sync = true } = {}) {
     tc.requestAccessToken({ prompt: interactive ? (d.on || d.token ? "" : "consent") : "none" });
   });
 }
+/* Il permesso di Google dura un'ora: rinnovarlo apre la finestra di Google (per un attimo, poi si chiude). Le
+   sincronizzazioni automatiche (dopo ogni modifica, all'avvio) non la aprono mai: aspettano un tocco su «Sincronizza». */
+let interactive = false;
+export const allowPopup = v => { interactive = !!v; };
+export const needsTap = () => { const d = read(); return !!d.on && !(d.token && d.exp > Date.now()); };
 async function token() {
   const d = read();
   if (!d.on) throw fail("sync.auth");
   if (d.token && d.exp > Date.now()) return d.token;
+  if (!interactive) throw fail("sync.tap");
   await connect(d.clientId, true);
   return read().token;
 }

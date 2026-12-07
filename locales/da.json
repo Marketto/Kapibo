@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"ret den, hvis den er forkert",
 "s.dupe":"Ser ud til at være læst to gange: udeladt",
 "s.copyText":"Kopiér teksten",
-"s.copied":"Tekst kopieret"}
+"s.copied":"Tekst kopieret",
+"sync.tap":"Tryk for at synkronisere: Google beder om at bekræfte adgang"}

@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"paranda, kui on vale",
 "s.dupe":"Näib loetud kaks korda: välja jäetud",
 "s.copyText":"Kopeeri tekst",
-"s.copied":"Tekst kopeeritud"}
+"s.copied":"Tekst kopeeritud",
+"sync.tap":"Puuduta sünkroonimiseks: Google palub juurdepääsu kinnitada"}

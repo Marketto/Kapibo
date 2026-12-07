@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"korrigjoje nëse është gabim",
 "s.dupe":"Duket i lexuar dy herë: lënë jashtë",
 "s.copyText":"Kopjo tekstin",
-"s.copied":"Teksti u kopjua"}
+"s.copied":"Teksti u kopjua",
+"sync.tap":"Prek për sinkronizim: Google kërkon konfirmim të aksesit"}

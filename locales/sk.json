@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"oprav, ak je nesprávne",
 "s.dupe":"Vyzerá načítané dvakrát: vynechané",
 "s.copyText":"Kopírovať text",
-"s.copied":"Text skopírovaný"}
+"s.copied":"Text skopírovaný",
+"sync.tap":"Klepni na synchronizáciu: Google žiada o potvrdenie prístupu"}

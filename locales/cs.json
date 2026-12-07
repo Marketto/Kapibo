@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"oprav, pokud je špatně",
 "s.dupe":"Vypadá načtené dvakrát: vynecháno",
 "s.copyText":"Kopírovat text",
-"s.copied":"Text zkopírován"}
+"s.copied":"Text zkopírován",
+"sync.tap":"Klepni pro synchronizaci: Google žádá o potvrzení přístupu"}

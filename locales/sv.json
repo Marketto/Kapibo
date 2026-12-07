@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"rätta om den är fel",
 "s.dupe":"Verkar läst två gånger: utelämnad",
 "s.copyText":"Kopiera texten",
-"s.copied":"Text kopierad"}
+"s.copied":"Text kopierad",
+"sync.tap":"Tryck för att synka: Google ber om att bekräfta åtkomst"}

@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"popraw, jeśli jest błędna",
 "s.dupe":"Wygląda na odczytane dwa razy: pominięto",
 "s.copyText":"Kopiuj tekst",
-"s.copied":"Tekst skopiowany"}
+"s.copied":"Tekst skopiowany",
+"sync.tap":"Dotknij, by zsynchronizować: Google prosi o potwierdzenie dostępu"}

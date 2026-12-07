@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"ispravi ako nije tačno",
 "s.dupe":"Izgleda pročitano dvaput: izostavljeno",
 "s.copyText":"Kopiraj tekst",
-"s.copied":"Tekst kopiran"}
+"s.copied":"Tekst kopiran",
+"sync.tap":"Dodirni za sinhronizaciju: Google traži potvrdu pristupa"}

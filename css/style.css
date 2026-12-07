@@ -73,6 +73,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sync[data-state="off"] { opacity: .55; }
 .sync[data-state="busy"] span, .sync[data-state="busy"] { animation: spin 1.2s linear infinite; }
 .sync[data-state="err"] { background: var(--c-bad-soft); }
+.sync[data-state="tap"] { background: var(--c-bad-soft); outline: 2px dashed var(--c-bad); outline-offset: -4px; }
 .kapi-wrap { position: relative; }
 .kapi-host { width: 64px; height: 64px; cursor: pointer; border-radius: 50%; }
 .bubble { pointer-events: none; position: absolute; top: 62px; inset-inline-start: 6px; width: max-content; max-width: min(78vw, 320px); background: var(--c-card); padding: 10px 14px;

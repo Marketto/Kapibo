@@ -1236,9 +1236,11 @@ async function gdriveConnect() {
 }
 async function doSync(manual) {
   const btn = $("#syncBtn"); btn.dataset.state = "busy";
-  const res = await sync.syncNow(store), bad = Object.values(res).find(v => v !== "ok");
-  btn.dataset.state = !Object.keys(res).length ? "off" : bad ? "err" : "on";
-  btn.setAttribute("aria-label", t(bad ? "sync.err" : "sync.ok"));
+  const res = await sync.syncNow(store, { manual: !!manual }), bad = Object.values(res).find(v => v !== "ok");
+  // permesso di Google scaduto durante una sincronizzazione automatica: niente finestra, si aspetta un tocco sul pulsante
+  const tap = bad === "sync.tap";
+  btn.dataset.state = !Object.keys(res).length ? "off" : tap ? "tap" : bad ? "err" : "on";
+  btn.setAttribute("aria-label", t(tap ? "sync.tap" : bad ? "sync.err" : "sync.ok"));
   if (manual) toast(t(bad || "sync.ok"));
   if (!bad && Object.keys(res).length) { if (manual) ch.cheer("sync"); unlock("sync"); }
 }

@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"不对就改一下",
 "s.dupe":"似乎读了两次:已略过",
 "s.copyText":"复制文本",
-"s.copied":"文本已复制"}
+"s.copied":"文本已复制",
+"sync.tap":"点按同步:Google 请求确认访问权限"}

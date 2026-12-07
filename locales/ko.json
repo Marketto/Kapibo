@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"틀리면 수정하세요",
 "s.dupe":"두 번 읽힌 듯해서 제외했어요",
 "s.copyText":"텍스트 복사",
-"s.copied":"텍스트를 복사했어요"}
+"s.copied":"텍스트를 복사했어요",
+"sync.tap":"탭하여 동기화: Google이 접근 확인을 요청해요"}

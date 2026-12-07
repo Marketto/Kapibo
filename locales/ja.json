@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"違っていたら直してね",
 "s.dupe":"二重に読み取った可能性があるため除外",
 "s.copyText":"テキストをコピー",
-"s.copied":"コピーしました"}
+"s.copied":"コピーしました",
+"sync.tap":"タップして同期:Googleがアクセスの確認を求めています"}

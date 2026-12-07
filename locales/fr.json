@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"corrige-le s'il est faux",
 "s.dupe":"Semble lu deux fois : écarté",
 "s.copyText":"Copier le texte",
-"s.copied":"Texte copié"}
+"s.copied":"Texte copié",
+"sync.tap":"Touche pour synchroniser : Google demande de confirmer l'accès"}

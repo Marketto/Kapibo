@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"javítsd, ha hibás",
 "s.dupe":"Kétszer olvasottnak tűnik: kihagyva",
 "s.copyText":"Szöveg másolása",
-"s.copied":"Szöveg másolva"}
+"s.copied":"Szöveg másolva",
+"sync.tap":"Koppints a szinkronizáláshoz: a Google hozzáférés-megerősítést kér"}

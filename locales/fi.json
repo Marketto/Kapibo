@@ -625,4 +625,5 @@
 "s.receiptTotalHint":"korjaa, jos se on väärin",
 "s.dupe":"Näyttää luetulta kahdesti: jätetty pois",
 "s.copyText":"Kopioi teksti",
-"s.copied":"Teksti kopioitu"}
+"s.copied":"Teksti kopioitu",
+"sync.tap":"Napauta synkronoidaksesi: Google pyytää vahvistamaan pääsyn"}
