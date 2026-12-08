@@ -12,6 +12,11 @@ const icon = (pad, round) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0
 <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3c9"/><stop offset="1" stop-color="#ffc79e"/></linearGradient></defs>
 <rect width="512" height="512" rx="${round}" fill="url(#bg)"/><circle cx="420" cy="96" r="22" fill="#fff" opacity=".55"/><circle cx="88" cy="410" r="14" fill="#fff" opacity=".45"/>
 <svg x="${pad}" y="${pad - 8}" width="${512 - 2 * pad}" height="${512 - 2 * pad}" viewBox="0 0 200 200">${k}</svg></svg>`;
+// Icona disegnata con app-forge (R04, proposte del 2026-12-08, modello Ottoteca): se c'è, questo strumento non la tocca.
+if (fs.readFileSync(new URL("../icons/icon.svg", import.meta.url), "utf8").includes("data-app-forge=")) {
+  console.log("icone di app-forge: non rigenerate (per rifarle: proposte in app-forge, skill mascotte-e-icone)");
+  process.exit(0);
+}
 fs.writeFileSync(new URL("../icons/icon.svg", import.meta.url), icon(40, 112));
 const out = (name, svg, size) => sharp(Buffer.from(svg)).resize(size, size).png().toFile(new URL("../icons/" + name, import.meta.url).pathname);
 await out("icon-192.png", icon(40, 112), 192);
