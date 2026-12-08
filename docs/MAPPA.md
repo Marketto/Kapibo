@@ -12,7 +12,9 @@
 | `js/importer.js` | Vecchio foglio → record | `readWorkbook`, `importSheets`, `fillMerges` |
 | `js/stats.js` | Serie, medie, consumi, consigli | `series`, `catAverages`, `usage`, `unitPrice`, `tips`, `voucherBalance` |
 | `js/charts.js` | SVG | `donut`, `hbars`, `timeline` |
-| `js/mascot.js` | Kapi | `KAPI_SVG`, `mount`, `mood`, `say`, `confetti` |
+| `js/mascot.js` | Kapi (kit di app-forge: colori, `SPEC` e parti della capibara) | `mascotSVG`, `KAPI_SVG`, `mount`, `mood`, `gesture`, `say`, `confetti` |
+| `js/mascot-kit.js`, `css/mascot.css` | kit della mascotte di app-forge (copia, non si modifica qui) | `buildMascot`, stati, animazioni |
+| `tools/icons.mjs` (+ `icona-app.mjs`, `colors.mjs`) | icone dell'app da Kapi (R04 di app-forge) | `npm run icons` |
 | `js/sync/` | Cloud | `index.syncNow`, `dropbox.*`, `gdrive.*` |
 | `js/cheer.js` | Frasi di Kapi per ogni azione, Kapi amica, serie e traguardi | `cheer`, `cheerTab`, `greet`, `streak`, `milestone`, `friend` |
 | `js/stickers.js` | Adesivi da collezionare | `STICKERS`, controllo sblocchi |

@@ -29,4 +29,5 @@ Skill (`.claude/skills/`): `nuovo-parser`, `traduzioni`, `ui-kawaii`, `rilascio`
 - Versione: `js/version.js` (semver) + voce in `CHANGELOG` (chiave `news.<versione>`).
 - Ogni funzione nuova e visibile ha un passo in `js/tour.js` (`STEPS`) con `v` = nuova versione: gli utenti aggiornati vedono solo quei passi.
 - Cambio di privacy/condizioni: aggiorna `locales/legal/*.json` e `POLICY_VERSION` in `js/legal.js` (tutti dovranno riaccettare).
+- Kapi è disegnata con il kit della mascotte di app-forge (`js/mascot-kit.js` e `css/mascot.css` sono copie: le migliorie vanno in app-forge). Qui solo colori e parti della capibara in `js/mascot.js`. Icone con `npm run icons` (`tools/icons.mjs`, serve playwright), mai ritoccate a mano.
 - Kapi commenta le azioni con `cheer(evento)` di `js/cheer.js`: frasi in `kapi.ev.<evento>` (più varianti separate da `|`), tono incoraggiante, mai giudicante.

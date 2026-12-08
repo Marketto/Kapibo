@@ -1,0 +1,62 @@
+{
+ "id": "kapibo-2026-12-08-mascotte-icona",
+ "titolo": "Kapi e l'icona col kit di app-forge",
+ "app": "Kapibo",
+ "contesto": "Obiettivo: ridisegnare Kapi (capibara con lo yuzu in testa) con il kit di app-forge (occhi a strati, 8 espressioni, mascotte viva e interattiva) e rifare l'icona dell'app con le proporzioni di Ottoteca. Restano nome, carattere, colori caldi e lo sfondo pesca dell'icona. Cambia solo l'oggetto tra le zampe, che fa da logo dell'app (R04): mai davanti al viso. Il foglio mostra tre espressioni a 240 px, poi 96 e 48 px, e la testa sola a 48 px, su chiaro e su scuro.",
+ "colori": {
+  "chiaro": {
+   "--accent": "#c97a45"
+  }
+ },
+ "proposte": [
+  {
+   "id": "P1",
+   "titolo": "Kapi col kit di app-forge",
+   "descrizione": "Capibara disegnata con il kit: muso largo e piatto, orecchie piccole, yuzu in testa che si muove con lei. Scegli l'oggetto tra le zampe.",
+   "regole": [
+    "R01",
+    "R02",
+    "R04"
+   ],
+   "lavoro": "medio",
+   "pro": [
+    "Occhi lucidi a strati e 8 espressioni nello stesso disegno",
+    "Si muove: respiro, sguardo che segue il dito, carezze e abbracci",
+    "Icona con contorno, ombre e lucido come Ottoteca"
+   ],
+   "contro": [
+    "Kapi cambia aspetto: occhi più grandi e stile più «anime»",
+    "Le animazioni attuali di Kapi vanno riportate su quelle del kit"
+   ],
+   "prima": {
+    "html": "<div style='text-align:center'><img src='prima.jpg' alt='Icona attuale di Kapibo' style='width:200px;border-radius:44px'></div>"
+   },
+   "varianti": [
+    {
+     "id": "A",
+     "titolo": "Solo yuzu",
+     "dopo": {
+      "html": "<div style='text-align:center'><img src='A-icona.jpg' alt='Nuova icona, variante A' style='width:200px;border-radius:44px'><p>Kapi come oggi, con lo yuzu in testa, senza nulla tra le zampe.</p><img src='A-mascotte.jpg' alt='Kapi variante A: tre espressioni, 96 e 48 px, su chiaro e scuro' style='width:100%'></div>"
+     }
+    },
+    {
+     "id": "B",
+     "titolo": "Scontrino",
+     "dopo": {
+      "html": "<div style='text-align:center'><img src='B-icona.jpg' alt='Nuova icona, variante B' style='width:200px;border-radius:44px'><p>Kapi tiene uno scontrino: dice subito che l'app serve per i conti di casa.</p><img src='B-mascotte.jpg' alt='Kapi variante B: tre espressioni, 96 e 48 px, su chiaro e scuro' style='width:100%'></div>"
+     }
+    },
+    {
+     "id": "C",
+     "titolo": "Moneta",
+     "dopo": {
+      "html": "<div style='text-align:center'><img src='C-icona.jpg' alt='Nuova icona, variante C' style='width:200px;border-radius:44px'><p>Kapi tiene una moneta d'oro con il simbolo dell'euro.</p><img src='C-mascotte.jpg' alt='Kapi variante C: tre espressioni, 96 e 48 px, su chiaro e scuro' style='width:100%'></div>"
+     }
+    }
+   ],
+   "esito": "si",
+   "variante": "C",
+   "nota": "Molto bello ma non sembra un kapibara"
+  }
+ ]
+}

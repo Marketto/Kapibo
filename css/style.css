@@ -82,22 +82,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Kapi */
 .kapi { width: 100%; height: 100%; overflow: visible; }
-.k-shadow { fill: rgba(120, 70, 40, .18); }
-.k-blush { fill: #ff9fb1; opacity: .7; }
-.k-closed, .k-zz, .k-heart { opacity: 0; }
-.k-zz { font: 800 22px var(--font); fill: var(--c-soft); }
-.k-heart { font-size: 22px; }
-.k-body { transform-origin: 100px 180px; animation: breath 3.6s ease-in-out infinite; }
-.k-eyes { transform-origin: 100px 70px; animation: blink 5s infinite; }
-.k-ear-l { transform-origin: 62px 50px; animation: earL 6s infinite; }
-.k-ear-r { transform-origin: 138px 50px; animation: earR 6s infinite 1.3s; }
-.k-yuzu { transform-origin: 100px 44px; animation: bob 4s ease-in-out infinite; }
-[data-mood="happy"] .k-body { animation: hop .5s ease-out 3; }
-[data-mood="happy"] .k-heart { animation: rise 1.4s ease-out; }
-[data-mood="happy"] .k-eyes { opacity: 0; } [data-mood="happy"] .k-closed { opacity: 1; }
-[data-mood="think"] .k-head { transform-origin: 100px 90px; animation: tilt 1.6s ease-in-out infinite; }
-[data-mood="sleep"] .k-eyes { opacity: 0; } [data-mood="sleep"] .k-closed { opacity: 1; } [data-mood="sleep"] .k-zz { animation: rise 2s ease-out infinite; }
-[data-mood="wow"] .k-eyes { animation: none; transform: scale(1.18); }
 .hero-kapi { width: 150px; height: 150px; margin: 0 auto; }
 @keyframes breath { 50% { transform: scale(1.025, .975); } }
 @keyframes blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
@@ -247,7 +231,6 @@ table.t td.n, table.t th.n { text-align: end; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .hero-row, .top.expanded .hero-row, .kapi-host { transition: none !important; }
-  .k-body, .k-eyes, .k-ear-l, .k-ear-r, .k-yuzu { animation: none !important; }
 }
 @media (forced-colors: active) { .btn, .chip, .kind { border: 2px solid ButtonText; } }
 
@@ -269,13 +252,6 @@ table.t td.n, table.t th.n { text-align: end; white-space: nowrap; }
 [dir="rtl"] .ki-back, [dir="rtl"] .ki-prev, [dir="rtl"] .ki-next { transform: scaleX(-1); }
 
 /* ---- Kapi: umori love e eat ---- */
-[data-mood="love"] .k-body { animation: hop .6s ease-out 2; }
-[data-mood="love"] .k-eyes { opacity: 0; } [data-mood="love"] .k-closed { opacity: 1; }
-[data-mood="love"] .k-heart { animation: rise 1.3s ease-out 4; } [data-mood="love"] .k-h2 { animation-delay: .5s; }
-[data-mood="love"] .k-blush { fill: #ff7d99; opacity: .95; }
-[data-mood="eat"] .k-yuzu { animation: bob .35s ease-in-out infinite; }
-[data-mood="eat"] .k-blush { fill: #ff6f91; opacity: .95; }
-[data-mood="eat"] .k-mouth { transform-origin: 100px 110px; animation: chew .3s ease-in-out infinite; }
 @keyframes chew { 50% { transform: scaleY(.6); } }
 
 /* ---- Kapi amica: sbuca dall'angolo con il suo fumetto ---- */
@@ -334,7 +310,6 @@ main > section { animation: tabIn .5s cubic-bezier(.3, 1.5, .5, 1); }
   .kfriend[data-show="1"] { opacity: 1; }
   .jar-wave, .jar-b, .stk.on::after, .k-mouth { animation: none !important; }
   .stk.on::after { display: none; }
-  [data-mood="love"] .k-heart { opacity: 1; animation: none !important; }
   .sparkles { display: none; }
 }
 .tip.good > span { background: var(--c-ok-soft); color: var(--c-ok); }
