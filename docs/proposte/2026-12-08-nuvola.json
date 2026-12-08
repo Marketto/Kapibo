@@ -1,0 +1,55 @@
+{
+ "id": "kapibo-2026-12-08-nuvola",
+ "titolo": "Animazione della nuvola mentre sincronizza",
+ "app": "Kapibo",
+ "contesto": "Obiettivo: il pulsante della nuvola in alto a destra, mentre sincronizza, oggi gira su se stesso tutto intero e sembra un errore. Le tre animazioni muovono solo l'icona dentro il pulsante, che resta fermo. Con «riduci movimento» restano ferme (B mostra una nuvola sola). Durano solo finché la sincronizzazione è in corso (di solito un paio di secondi).",
+ "css": "\n.dem{display:flex;gap:18px;justify-content:center;align-items:center;padding:22px 8px;background:var(--c-bg,#fff4e3);border-radius:18px}\n.dem .lab{font-size:13px;color:#6b5242;text-align:center;margin-top:6px}\n.sb{position:relative;width:56px;height:56px;border:0;border-radius:50%;background:#fffdf8;box-shadow:0 2px 8px rgba(80,40,20,.18);display:grid;place-items:center;overflow:hidden;font-size:1.35rem;color:#a8714a}\n.sb .ki{display:block;width:26px;height:26px}.vb .c{width:22px;height:22px}.vb .c2{width:14px;height:14px}.vb .c3{width:12px;height:12px}\n.old .ki{animation:p-spin 1.2s linear infinite}\n.va .ki{transform-origin:50% 90%;animation:p-bounce .9s cubic-bezier(.33,0,.2,1) infinite}\n.vb .ki{opacity:0}\n.vb .c{position:absolute;color:#a8714a;animation:p-drift linear infinite}\n.vb .c1{top:13px;font-size:1.2rem;animation-duration:2.4s}\n.vb .c2{top:28px;font-size:.8rem;opacity:.55;animation-duration:3.4s;animation-delay:-1.2s}\n.vb .c3{top:6px;font-size:.7rem;opacity:.4;animation-duration:4s;animation-delay:-2.6s}\n.vc .ki{animation:p-float 2.2s cubic-bezier(.45,0,.55,1) infinite}\n.vc .d{position:absolute;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ffb129;bottom:10px;animation:p-up 1.4s ease-out infinite}\n.vc .d2{animation-delay:-.45s;margin-left:-8px}.vc .d3{animation-delay:-.9s;margin-left:4px}\n@keyframes p-spin{to{transform:rotate(360deg)}}\n@keyframes p-bounce{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(1px) scale(1.15,.85)}45%{transform:translateY(-9px) scale(.92,1.08)}70%{transform:translateY(0) scale(1.08,.92)}85%{transform:scale(.98,1.02)}}\n@keyframes p-drift{from{transform:translateX(44px)}to{transform:translateX(-44px)}}\n@keyframes p-float{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}\n@keyframes p-up{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(-30px);opacity:0}}\n@media (prefers-reduced-motion:reduce){.sb *{animation:none!important}.vb .c2,.vb .c3{display:none}.vb .c1{transform:none}}\n",
+ "proposte": [
+  {
+   "id": "P1",
+   "titolo": "Nuova animazione della nuvola",
+   "descrizione": "Al posto della rotazione dell'intero pulsante, un movimento della nuvola. Scegli quale.",
+   "regole": [
+    "R02",
+    "R09"
+   ],
+   "lavoro": "piccolo",
+   "pro": [
+    "Si capisce che sta lavorando, non che è rotto",
+    "Il pulsante resta fermo e toccabile"
+   ],
+   "contro": [
+    "Nessuno di rilievo"
+   ],
+   "prima": {
+    "html": "<div class='dem'><div><button class='sb old' aria-label='Sincronizzazione in corso'><svg class='ki' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg></button><div class='lab'>oggi: tutto il pulsante gira</div></div></div>"
+   },
+   "varianti": [
+    {
+     "id": "A",
+     "titolo": "Rimbalzo",
+     "dopo": {
+      "html": "<div class='dem'><div><button class='sb va' aria-label='Sincronizzazione in corso'><svg class='ki' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg></button><div class='lab'>in sincronizzazione</div></div></div><p style='text-align:center'>La nuvola salta e si schiaccia atterrando (molla morbida), il pulsante resta fermo.</p>"
+     }
+    },
+    {
+     "id": "B",
+     "titolo": "Nuvole che passano",
+     "dopo": {
+      "html": "<div class='dem'><div><button class='sb vb' aria-label='Sincronizzazione in corso'><svg class='ki' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg><svg class='ki c c1' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg><svg class='ki c c2' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg><svg class='ki c c3' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg></button><div class='lab'>in sincronizzazione</div></div></div><p style='text-align:center'>Tre nuvole di grandezze diverse scorrono da destra a sinistra dentro il cerchio, come in cielo.</p>"
+     }
+    },
+    {
+     "id": "C",
+     "titolo": "Nuvola che galleggia",
+     "dopo": {
+      "html": "<div class='dem'><div><button class='sb vc' aria-label='Sincronizzazione in corso'><svg class='ki' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z'/></svg><i class='d'></i><i class='d d2'></i><i class='d d3'></i></button><div class='lab'>in sincronizzazione</div></div></div><p style='text-align:center'>La nuvola sale e scende piano; sotto, puntini gialli che salgono (i dati che vanno su).</p>"
+     }
+    }
+   ],
+   "esito": "si",
+   "variante": "C",
+   "nota": "Puoi fare una via di mezzo tra b e c"
+  }
+ ]
+}

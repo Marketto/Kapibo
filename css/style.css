@@ -71,7 +71,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .month-lbl { border: 0; background: none; font-weight: 700; padding: 6px 8px; min-height: 44px; border-radius: 12px; text-transform: capitalize; cursor: pointer; }
 .icon-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: var(--c-card); box-shadow: var(--sh2); font-size: 1.2rem; cursor: pointer; }
 .sync[data-state="off"] { opacity: .55; }
-.sync[data-state="busy"] span, .sync[data-state="busy"] { animation: spin 1.2s linear infinite; }
+/* Sincronizzazione in corso (proposta 2026-12-08-nuvola, C con le nuvole di B): la nuvola galleggia,
+   dietro passano due nuvolette da destra a sinistra; il pulsante resta fermo. Ferma con «riduci movimento». */
+.sync { position: relative; overflow: hidden; }
+.sync[data-state="busy"] .ki { position: relative; z-index: 1; animation: cloud-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+.sync[data-state="busy"]::before, .sync[data-state="busy"]::after { content: "\e015"; font-family: "kapi-icons"; position: absolute; left: 0; color: var(--c-ico); opacity: .35; pointer-events: none; animation: cloud-drift 3.2s linear infinite; }
+.sync[data-state="busy"]::before { top: 7px; font-size: .62rem; }
+.sync[data-state="busy"]::after { bottom: 8px; font-size: .5rem; opacity: .25; animation-duration: 4.2s; animation-delay: -2s; }
+@keyframes cloud-float { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@keyframes cloud-drift { from { transform: translateX(46px); } to { transform: translateX(-14px); } }
 .sync[data-state="err"] { background: var(--c-bad-soft); }
 .sync[data-state="tap"] { background: var(--c-bad-soft); outline: 2px dashed var(--c-bad); outline-offset: -4px; }
 .kapi-wrap { position: relative; }
@@ -229,6 +237,7 @@ table.t td.n, table.t th.n { text-align: end; white-space: nowrap; }
 
 @media (min-width: 720px) { .kinds { grid-template-columns: repeat(3, 1fr); } .tabs { max-width: 760px; margin: 0 auto; } }
 @media (prefers-reduced-motion: reduce) {
+  .sync[data-state="busy"] .ki { animation: none !important; } .sync[data-state="busy"]::before, .sync[data-state="busy"]::after { display: none; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .hero-row, .top.expanded .hero-row, .kapi-host { transition: none !important; }
 }
