@@ -16,20 +16,38 @@ export function mascotSVG({ mood = "happy", size = 140, uid, mini = false } = {}
   // lo yuzu sta sulla testa (dentro m-head, dietro il viso): si muove con lei
   const line = tint(COLORS.body, -0.62), yuzu = `<g class="m-yuzu"><circle cx="60" cy="13.5" r="8.2" fill="#ffc23d" class="m-ol" style="stroke:var(--m-line,${line})" stroke-width="${mini ? 2.6 : 1.8}" stroke-linejoin="round"/><circle cx="57" cy="10.5" r="2.4" fill="#fff6c9" opacity=".85"/><path d="M60 5.6c2.4-4.6 7.4-5 9.2-3-2.6 2.6-5.6 3.6-9.2 3z" fill="#7cc576" class="m-ol" style="stroke:var(--m-line,${line})" stroke-width="${mini ? 1.6 : 1.1}" stroke-linejoin="round"/></g>`;
   let svg = buildMascot({ ...SPEC, colors: { body: COLORS.body, cheek: COLORS.cheek, iris: COLORS.iris, irisLight: "#ffd9a8", belly: tint(COLORS.body, 0.38), crown: COLORS.crown } }, { mood, size, mini, uid: uid || `m${++n}` });
-  // capibara: orecchie piccole in alto, muso largo e piatto più scuro con due narici (al posto del muso tondo del kit)
+  // capibara: orecchie piccole e alte, muso largo e squadrato, naso largo con due narici e bocca bassa.
   const dark = tint(COLORS.body, -0.14), lite = tint(COLORS.body, 0.28), nos = tint(COLORS.body, -0.6);
-  const snout = `<path d="M31 69c0-10.5 11-15.5 29-15.5S89 58.5 89 69c0 10.5-12 16-29 16S31 79.5 31 69z" fill="${dark}"/><path d="M38 62c4-4 12-5.6 22-5.6s18 1.6 22 5.6c-6-1.6-13-2.4-22-2.4s-16 .8-22 2.4z" fill="${lite}" opacity=".6"/>`;
+  const snout = `<path d="M29 67c0-8.8 12-13.2 31-13.2S91 58.2 91 67l-3.5 8.5C85 81 73 84 60 84S35 81 32.5 75.5Z" fill="${dark}"/><path d="M36 63c5-5.2 13-7.2 24-7.2s19 2 24 7.2c-7-2.1-15-3.1-24-3.1S43 60.9 36 63z" fill="${lite}" opacity=".62"/>`;
   const capy = s0 => s0
-    .replace(/<circle cx="27" cy="27" r="11.5" fill="[^"]*"/g, `<circle cx="33" cy="21.5" r="6.4" fill="${tint(COLORS.body, -0.18)}"`).replace(/<circle cx="27.5" cy="28" r="6"/g, '<circle cx="33.3" cy="22.2" r="2.9" opacity=".6"')
+    .replace(/<circle cx="27" cy="27" r="11.5" fill="[^"]*"/g, `<circle cx="33" cy="21.5" r="5.5" fill="${tint(COLORS.body, -0.18)}"`).replace(/<circle cx="27.5" cy="28" r="6"/g, '<circle cx="33.3" cy="22.2" r="2.4" opacity=".6"')
     .replace(/<ellipse cx="60" cy="65" rx="15" ry="10" fill="[^"]*"\/>/, snout)
-    .replace(/<ellipse cx="60" cy="61.5" rx="3.3" ry="2.4" fill="[^"]*"\/>(<ellipse cx="58.8"[^>]*\/>)?/, `<path d="M51.5 61.5q2.6-2.4 5.2 0M63.3 61.5q2.6-2.4 5.2 0" fill="none" stroke="${nos}" stroke-width="2.2" stroke-linecap="round"/>`);
+    .replace(/<ellipse cx="60" cy="61.5" rx="3.3" ry="2.4" fill="[^"]*"\/>((<ellipse cx="58.8"[^>]*\/>))?/, `<path d="M51.5 62.2c0-2.2 3.8-3.8 8.5-3.8s8.5 1.6 8.5 3.8-3.8 4.1-8.5 4.1-8.5-1.9-8.5-4.1Z" fill="${nos}"/><ellipse cx="56.2" cy="62.1" rx="1.5" ry="1.15" fill="${tint(COLORS.body,-0.82)}"/><ellipse cx="63.8" cy="62.1" rx="1.5" ry="1.15" fill="${tint(COLORS.body,-0.82)}"/><path d="M54 60.4q2-1.6 5-1.5" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".65"/>`);
   // testa a botte, più larga che alta, con la fronte piatta (al posto dell'ovale del kit)
   const HEAD = 'path d="M21 46C21 25 37 18 60 18S99 25 99 46V56C99 75 83 83 60 83S21 75 21 56Z"';
   svg = svg.replace(/ellipse cx="60" cy="50" rx="40" ry="33"/g, HEAD);
   svg = capy(svg)
     // occhi più piccoli e più in alto, ai lati: il muso lungo della capibara occupa la metà bassa del viso
-    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.78 0 0 .78 8.5 6.4)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.78 0 0 .78 18.2 6.4)">')
-    .replace("M37 56q7-8 14 0M69 56q7-8 14 0", "M35 49.5q6-6.5 12-0M73 49.5q6-6.5 12 0").replace("M37 55q7 6 14 0M69 55q7 6 14 0", "M35 48.5q6 5 12 0M73 48.5q6 5 12 0");
+    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 16.7 6.4)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 28.9 6.4)">')
+    .replace("M37 56q7-8 14 0M69 56q7-8 14 0", "M35 49.5q6-6.5 12-0M73 49.5q6-6.5 12 0").replace("M37 55q7 6 14 0M69 55q7 6 14 0", "M35 48.5q6 5 12 0M73 48.5q6 5 12 0")
+    // Bocca e stati scendono sul muso: il naso largo resta il tratto più riconoscibile della capibara.
+    .replace("M54 65.5q3 3.2 6 0q3 3.2 6 0", "M60 68.5v3.2m0 0q-4 3.2-8 0m8 0q4 3.2 8 0")
+    .replace("M53.5 65q6.5 9 13 0z", "M53.5 69q6.5 9 13 0z")
+    .replace('cx="60" cy="68.4"', 'cx="60" cy="72.4"')
+    .replace('cx="60" cy="68"', 'cx="60" cy="72"')
+    .replace("M56 67q4-1.5 8 0", "M56 71q4-1.5 8 0")
+    .replace("M57 67q3 1.6 6 0", "M57 71q3 1.6 6 0")
+    .replace("M55 67.5q2.5-2 5 0t5 0", "M55 71.5q2.5-2 5 0t5 0")
+    .replace("M55 68q5-4 10 0", "M55 72q5-4 10 0");
+  // Niente ciglia vistose: il profilo degli occhi resta piccolo e naturale, da capibara.
+  svg = svg.replace(/<path d="M[^"]*l[^"]*M[^"]*l[^"]*" stroke="#24123f" stroke-width="1.4" stroke-linecap="round"\/>/g, "");
+  // Nel disegno mini gli occhi del kit non hanno il gruppo .m-eye: riducili separatamente senza avvicinarli.
+  if (mini) {
+    const leftEye = '<ellipse cx="44" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="44" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="47" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
+    const rightEye = '<ellipse cx="76" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="76" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="79" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
+    svg = svg.replace(leftEye, '<g transform="matrix(.62 0 0 .62 16.72 20.52)">' + leftEye + '</g>')
+      .replace(rightEye, '<g transform="matrix(.62 0 0 .62 28.88 20.52)">' + rightEye + '</g>');
+  }
   return mini ? svg.replace(/(<g transform="translate\(60 60\)[^>]*>)/, `$1${yuzu}`) : svg.replace(/(<g class="m-head"[^>]*>)/, `$1${yuzu}`);
 }
 
