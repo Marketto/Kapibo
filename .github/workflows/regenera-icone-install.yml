@@ -17,6 +17,10 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm install --no-save playwright
+      - run: node --test tests/*.test.mjs
+      - run: node tools/privacy-check.mjs
+      - run: node tools/i18n-check.mjs
+      - run: node tools/legal-check.mjs
       - run: npm run icons
       - name: Commit icone aggiornate
         run: |
