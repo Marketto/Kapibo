@@ -28,7 +28,7 @@ export function mascotSVG({ mood = "happy", size = 140, uid, mini = false } = {}
   svg = svg.replace(/ellipse cx="60" cy="50" rx="40" ry="33"/g, HEAD);
   svg = capy(svg)
     // occhi più piccoli e più in alto, ai lati: il muso lungo della capibara occupa la metà bassa del viso
-    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 16.7 6.4)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 28.9 6.4)">')
+    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.72 0 0 .72 12.32 15.12)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.72 0 0 .72 21.28 15.12)">')
     .replace("M37 56q7-8 14 0M69 56q7-8 14 0", "M35 49.5q6-6.5 12-0M73 49.5q6-6.5 12 0").replace("M37 55q7 6 14 0M69 55q7 6 14 0", "M35 48.5q6 5 12 0M73 48.5q6 5 12 0")
     // Bocca e stati scendono sul muso: il naso largo resta il tratto più riconoscibile della capibara.
     .replace("M54 65.5q3 3.2 6 0q3 3.2 6 0", "M60 68.5v3.2m0 0q-4 3.2-8 0m8 0q4 3.2 8 0")
@@ -45,8 +45,8 @@ export function mascotSVG({ mood = "happy", size = 140, uid, mini = false } = {}
   if (mini) {
     const leftEye = '<ellipse cx="44" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="44" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="47" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
     const rightEye = '<ellipse cx="76" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="76" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="79" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
-    svg = svg.replace(leftEye, '<g transform="matrix(.62 0 0 .62 16.72 20.52)">' + leftEye + '</g>')
-      .replace(rightEye, '<g transform="matrix(.62 0 0 .62 28.88 20.52)">' + rightEye + '</g>');
+    svg = svg.replace(leftEye, '<g transform="matrix(.72 0 0 .72 12.32 15.12)">' + leftEye + '</g>')
+      .replace(rightEye, '<g transform="matrix(.72 0 0 .72 21.28 15.12)">' + rightEye + '</g>');
   }
   return mini ? svg.replace(/(<g transform="translate\(60 60\)[^>]*>)/, `$1${yuzu}`) : svg.replace(/(<g class="m-head"[^>]*>)/, `$1${yuzu}`);
 }
