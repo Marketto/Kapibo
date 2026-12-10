@@ -1,4 +1,5 @@
-{"a11y.skip":"Vai al contenuto",
+{
+"a11y.skip":"Vai al contenuto",
 "kapi.label":"Kapi la capibara: toccala per un saluto",
 "nav.label":"Sezioni",
 "nav.month":"Mese",
@@ -628,4 +629,6 @@
 "s.copied":"Testo copiato",
 "sync.tap":"Tocca per sincronizzare: Google chiede di confermare l'accesso",
 "news.1140":"Kapi si è rifatta il look: occhi lucidi, otto espressioni, ti segue con lo sguardo e reagisce quando la tocchi. Nuova anche l'icona dell'app, con Kapi e la sua moneta.",
-"news.1143":"Kapi ha un muso più largo, un naso con due narici e la bocca più bassa: ora si riconosce meglio come capibara. Icona aggiornata."}
+"news.1143":"Kapi ha un muso più largo, un naso con due narici e la bocca più bassa: ora si riconosce meglio come capibara. Icona aggiornata.",
+"news.1144":"Kapi ha occhi leggermente più grandi e l'invito a installare Kapibo è ora visibile già nella schermata principale."
+}

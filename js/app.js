@@ -94,7 +94,7 @@ async function boot() {
   setTimeout(pendingResume, 900); // lettura interrotta dal sistema: si riprende da sola
   setTimeout(checkMochi, 1200); bridge.listen("kapibo", checkMochi);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(checkMochi, 600); });
-  inst.onChange(() => tab === "more" && render());
+  inst.onChange(() => (tab === "more" || tab === "month") && render());
   setTimeout(gd.preload, 3000);
   if (sync.connected().length) doSync();
   if ("serviceWorker" in navigator && location.protocol === "https:") registerSW();
@@ -239,6 +239,7 @@ function viewMonth() {
     <div><h3>${t("jar.title")}</h3><p class="muted">${s.rate == null ? t("jar.empty") : t("jar.label", { pct })}</p>
     <button class="chip stk-chip" data-act="album" aria-label="${esc(t("st.chip", { n: got, tot: STICKERS.length }))}">${ic("star")} ${got}/${STICKERS.length}</button></div></div>`;
   return `
+  ${installCard()}
   <div class="card">
     <div class="grid2">
       <div class="stat big"><small>${t("m.spent")}</small><b data-count="spent" data-v="${s.tracked}">${money(s.tracked)}</b></div>
@@ -1127,7 +1128,6 @@ function viewMore() {
   ${recCard()}
   ${albumCard()}
   <div class="card"><h2>${ic("sheet")} ${t("o.import")}</h2><p class="muted">${t("o.importHint")}</p><p class="hint">${t("o.impHint2")}</p><div class="btns"><button class="btn" data-act="import">${ic("sheet")} ${t("o.importBtn")}</button>${gd.canPick() ? `<button class="btn soft" data-act="importDrive">${ic("cloud")} ${t("o.importDrive")}</button>` : ""}</div></div>
-  ${installCard()}
   <div class="card" id="cloud"><h2>${ic("cloud")} ${t("o.cloud")}</h2><p class="muted">${t("o.cloudHint")}</p>
     <h3>Dropbox ${dbx.isConnected() ? ic("check") : ""}</h3>${dbx.isConnected() ? `<p class="muted">${esc(dbx.path())}</p><div class="btns"><button class="btn small" data-act="sync">${ic("sync")} ${t("o.syncNow")}</button><button class="btn small ghost" data-act="dbxOff">${t("o.disconnect")}</button></div>`
       : `<button class="btn soft" data-act="dbx">${t("o.connect", { p: "Dropbox" })}</button>`}

@@ -10,7 +10,7 @@ test("Kapi mantiene i tratti leggibili della capibara anche nella versione mini"
     assert.match(svg, /cx="63\.8" cy="62\.1" rx="1\.5" ry="1\.15"/);
     assert.match(svg, /cx="33" cy="21\.5" r="5\.5"/);
     assert.match(svg, /cx="60" cy="13\.5" r="8\.2"/);
-    assert.match(svg, /matrix\(\.62 0 0 \.62/);
+    assert.match(svg, /matrix\(\.72 0 0 \.72/);
     assert.doesNotMatch(svg, /stroke-width="1\.4" stroke-linecap="round"/);
     assert.doesNotMatch(svg, /NaN|undefined/);
   }
