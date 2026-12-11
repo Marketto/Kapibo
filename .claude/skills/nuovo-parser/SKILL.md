@@ -1,6 +1,6 @@
 ---
 name: nuovo-parser
-description: Come aggiungere o migliorare un parser di documenti (scontrino, busta paga, estratto conto, bolletta, contatore) in Kapibo.
+description: Come aggiungere o migliorare un parser di documenti (scontrino, busta paga, estratto conto, bolletta, contatore) in Kapibo. Usala per un documento nuovo o letto male dall'OCR.
 ---
 1. Un parser è una funzione pura in `js/parsers/<tipo>.js`: `parse<Tipo>(text, {lang}) → {...}`. Niente DOM.
 2. Righe: `lines(text)` di `js/parsers/util.js` (pulisce spazi, unisce importi spezzati).

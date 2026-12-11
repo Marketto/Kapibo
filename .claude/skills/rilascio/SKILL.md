@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Passi per pubblicare una nuova versione di Kapibo su GitHub Pages.
+description: Passi per pubblicare una nuova versione di Kapibo su GitHub Pages. Usala per «pubblica», nuova versione.
 ---
 1. Aggiorna `APP_VERSION` e `CHANGELOG` in `js/version.js` (semver).
 2. Passi del tour per le funzioni nuove in `js/tour.js` (`v` = nuova versione) con testi `tour.<id>.t/p`; nessun passo = nessun wizard, solo l'avviso «aggiornata».

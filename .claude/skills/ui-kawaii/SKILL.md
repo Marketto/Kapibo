@@ -1,6 +1,6 @@
 ---
 name: ui-kawaii
-description: Stile visivo e regole UX/accessibilità di Kapibo (kawaii, mascotte capibara Kapi).
+description: Stile visivo e regole UX/accessibilità di Kapibo (kawaii, mascotte capibara Kapi). Usala per grafica, CSS, animazioni, Kapi, accessibilità.
 ---
 - Temi in `css/style.css` con `[data-theme]`: `joy` «Capibara gioioso» (predefinito), `onsen`, `night`, `auto` (segue il sistema). Ogni tema definisce tutte le `--c-*` e `--pattern`.
 - Icone: solo font `kapi-icons` (`<i class="ki ki-nome" aria-hidden="true"></i>`, in JS `ic("nome")`). Elenco in `fonts/anteprima.html`. Nuova icona: aggiungila in `tools/icons/icons.mjs` (stesso stile: tratto 2 tondo, motivi capibara/yuzu/zampette) e lancia `npm run icons`. Emoji solo nei testi e nelle categorie create dall'utente.
