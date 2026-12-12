@@ -27,9 +27,10 @@ export function mascotSVG({ mood = "happy", size = 140, uid, mini = false } = {}
   const HEAD = 'path d="M21 46C21 25 37 18 60 18S99 25 99 46V56C99 75 83 83 60 83S21 75 21 56Z"';
   svg = svg.replace(/ellipse cx="60" cy="50" rx="40" ry="33"/g, HEAD);
   svg = capy(svg)
-    // occhi più piccoli e più in alto, ai lati: il muso lungo della capibara occupa la metà bassa del viso
-    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 16.7 6.4)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.62 0 0 .62 28.9 6.4)">')
-    .replace("M37 56q7-8 14 0M69 56q7-8 14 0", "M35 49.5q6-6.5 12-0M73 49.5q6-6.5 12 0").replace("M37 55q7 6 14 0M69 55q7 6 14 0", "M35 48.5q6 5 12 0M73 48.5q6 5 12 0")
+    // occhi all'86% del kit, alti e ai lati: grandi da kawaii, il muso lungo della capibara occupa la metà bassa
+    // del viso (proposta del 2026-12-12, variante C: docs/proposte/2026-12-12-occhi-kapi/)
+    .replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.86 0 0 .86 6.16 -6.54)">').replace(/<g class="m-eye">/, '<g class="m-eye" transform="matrix(.86 0 0 .86 10.64 -6.54)">')
+    .replace("M37 56q7-8 14 0M69 56q7-8 14 0", "M32.68 49.5q8.32-9.02 16.65 0M70.68 49.5q8.32-9.02 16.65 0").replace("M37 55q7 6 14 0M69 55q7 6 14 0", "M32.68 48.5q8.32 6.94 16.65 0M70.68 48.5q8.32 6.94 16.65 0")
     // Bocca e stati scendono sul muso: il naso largo resta il tratto più riconoscibile della capibara.
     .replace("M54 65.5q3 3.2 6 0q3 3.2 6 0", "M60 68.5v3.2m0 0q-4 3.2-8 0m8 0q4 3.2 8 0")
     .replace("M53.5 65q6.5 9 13 0z", "M53.5 69q6.5 9 13 0z")
@@ -41,12 +42,12 @@ export function mascotSVG({ mood = "happy", size = 140, uid, mini = false } = {}
     .replace("M55 68q5-4 10 0", "M55 72q5-4 10 0");
   // Niente ciglia vistose: il profilo degli occhi resta piccolo e naturale, da capibara.
   svg = svg.replace(/<path d="M[^"]*l[^"]*M[^"]*l[^"]*" stroke="#24123f" stroke-width="1.4" stroke-linecap="round"\/>/g, "");
-  // Nel disegno mini gli occhi del kit non hanno il gruppo .m-eye: riducili separatamente senza avvicinarli.
+  // Nel disegno mini gli occhi del kit non hanno il gruppo .m-eye: scalali allo stesso modo senza avvicinarli.
   if (mini) {
     const leftEye = '<ellipse cx="44" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="44" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="47" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
     const rightEye = '<ellipse cx="76" cy="54" rx="8.6" ry="10.6" fill="#24123f"/><ellipse cx="76" cy="58" rx="6" ry="5" fill="#7a4a2a"/><ellipse class="m-shine" cx="79" cy="50" rx="3.6" ry="4.2" fill="#fff"/>';
-    svg = svg.replace(leftEye, '<g transform="matrix(.62 0 0 .62 16.72 20.52)">' + leftEye + '</g>')
-      .replace(rightEye, '<g transform="matrix(.62 0 0 .62 28.88 20.52)">' + rightEye + '</g>');
+    svg = svg.replace(leftEye, '<g transform="matrix(.86 0 0 .86 6.16 7.56)">' + leftEye + '</g>')
+      .replace(rightEye, '<g transform="matrix(.86 0 0 .86 10.64 7.56)">' + rightEye + '</g>');
   }
   return mini ? svg.replace(/(<g transform="translate\(60 60\)[^>]*>)/, `$1${yuzu}`) : svg.replace(/(<g class="m-head"[^>]*>)/, `$1${yuzu}`);
 }
