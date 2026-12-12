@@ -1,0 +1,24 @@
+{
+ "id": "kapibo-2026-12-12-occhi-kapi",
+ "titolo": "Occhi di Kapi più grandi",
+ "app": "Kapibo",
+ "contesto": "Il proprietario trova gli occhi di Kapi troppo piccoli rispetto alle altre mascotte (criterio kawaii: occhioni lucidi). Oggi sono ridotti al 62% per farla sembrare più capibara (proposta dell'8 dicembre, variante C). Restano posizione degli occhi, muso, yuzu, moneta e colori; cambia solo la grandezza degli occhi, nell'icona, nella mascotte e nelle espressioni a occhi chiusi.",
+ "colori": { "chiaro": { "--accent": "#c97a45" } },
+ "proposte": [
+  {
+   "id": "P1",
+   "titolo": "Grandezza degli occhi",
+   "descrizione": "Quattro grandezze: icona (150 e 48 px) e quattro espressioni. Scegli la variante.",
+   "regole": ["R01", "R04"],
+   "lavoro": "piccolo",
+   "pro": ["Kapi più kawaii e più simile alle altre mascotte", "Si cambia un solo numero nella fonte (js/mascot.js); icone rigenerate"],
+   "contro": ["Più grandi sono, meno resta l'aria da capibara col muso lungo"],
+   "prima": { "html": "<div style='text-align:center'><img src='A.jpg' alt='Kapi com è ora' style='width:260px'></div>" },
+   "varianti": [
+    { "id": "B", "titolo": "Un po' più grandi (74%)", "dopo": { "html": "<div style='text-align:center'><img src='B.jpg' alt='Variante B' style='width:260px'></div>" } },
+    { "id": "C", "titolo": "Grandi (86%)", "dopo": { "html": "<div style='text-align:center'><img src='C.jpg' alt='Variante C' style='width:260px'></div>" } },
+    { "id": "D", "titolo": "Occhioni del kit (100%)", "dopo": { "html": "<div style='text-align:center'><img src='D.jpg' alt='Variante D' style='width:260px'></div>" } }
+   ]
+  }
+ ]
+}

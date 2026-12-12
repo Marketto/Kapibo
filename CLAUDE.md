@@ -7,6 +7,7 @@ Lingua di lavoro: italiano. Tono conciso.
 1. Non leggere file interi: parti da `docs/MAPPA.md` (file → funzioni), poi `grep -n` e leggi solo le righe utili.
 2. Non leggere mai `vendor/`, `locales/*.json` diversi da `it.json`/`en.json`, `icons/`.
 3. Delega il lavoro al sotto-agente giusto (tabella sotto): costa meno e usa il modello adatto.
+4. **Pulizia**: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati (agente, skill, strumento, test), quando non servono più; restano solo gli archivi voluti (es. `docs/proposte/`).
 
 ## Router: chi fa cosa
 | Richiesta | Agente (`.claude/agents/`) | Modello / effort |
